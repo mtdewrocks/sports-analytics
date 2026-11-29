@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 12,
   "games_total": 17,
-  "generated_at": "2026-11-28T21:41:35.265703+00:00",
+  "generated_at": "2026-11-29T21:41:39.768752+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -17118,7 +17118,7 @@
     },
     "Patrick Johnson": {
       "team": "LV",
-      "position": "DE",
+      "position": "LB",
       "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
@@ -22141,8 +22141,8 @@
       "losses": 2
     },
     "CIN": {
-      "games_played": 10,
-      "wins": 7,
+      "games_played": 11,
+      "wins": 8,
       "losses": 3
     },
     "TB": {
@@ -22156,13 +22156,13 @@
       "losses": 3
     },
     "NO": {
-      "games_played": 10,
+      "games_played": 11,
       "wins": 3,
-      "losses": 7
+      "losses": 8
     },
     "HOU": {
-      "games_played": 10,
-      "wins": 4,
+      "games_played": 11,
+      "wins": 5,
       "losses": 6
     },
     "BUF": {
@@ -22171,18 +22171,18 @@
       "losses": 1
     },
     "IND": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 3,
-      "losses": 8
+      "losses": 9
     },
     "BAL": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 4,
-      "losses": 7
+      "losses": 8
     },
     "JAX": {
-      "games_played": 10,
-      "wins": 7,
+      "games_played": 11,
+      "wins": 8,
       "losses": 3
     },
     "CLE": {
@@ -22196,18 +22196,18 @@
       "losses": 4
     },
     "ATL": {
-      "games_played": 10,
-      "wins": 3,
-      "losses": 7
-    },
-    "TEN": {
-      "games_played": 10,
-      "wins": 1,
-      "losses": 9
-    },
-    "NYJ": {
       "games_played": 11,
       "wins": 3,
+      "losses": 8
+    },
+    "TEN": {
+      "games_played": 11,
+      "wins": 1,
+      "losses": 10
+    },
+    "NYJ": {
+      "games_played": 12,
+      "wins": 4,
       "losses": 8
     },
     "LAC": {
@@ -22226,13 +22226,13 @@
       "losses": 7
     },
     "MIA": {
-      "games_played": 10,
+      "games_played": 11,
       "wins": 1,
-      "losses": 9
+      "losses": 10
     },
     "MIN": {
-      "games_played": 10,
-      "wins": 7,
+      "games_played": 11,
+      "wins": 8,
       "losses": 3
     },
     "GB": {
@@ -22251,8 +22251,8 @@
       "losses": 5
     },
     "NYG": {
-      "games_played": 10,
-      "wins": 6,
+      "games_played": 11,
+      "wins": 7,
       "losses": 3
     },
     "DAL": {
