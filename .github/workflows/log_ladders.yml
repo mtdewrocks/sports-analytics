@@ -1,0 +1,59 @@
+name: Log NFL Ladders
+
+# Snapshots the NFL Ladder Builder's current ladders and grades past ones
+# against nflverse stats -- see backend/app/log_ladders.py. Nothing here is
+# shown on the site. (NBA ladders are logged by every Update NBA run.)
+#
+# Only the last snapshot before a ladder's first kickoff counts, so runs sit
+# shortly before the usual kickoff windows. Times are Central STANDARD time
+# (UTC-6); off the hour on purpose.
+
+on:
+  schedule:
+    # Thu/Sat/Sun/Mon 11:23 AM, 2:23 PM, 6:23 PM CST: before the noon, 3 PM and
+    # 7:15 PM CST kickoffs (and Saturday games in December/January)
+    - cron: "23 17,20 * * 0,4,6"
+    - cron: "23 0 * * 1,2,5,0"
+    # Tuesday 9:23 AM CST: grade Monday night once nflverse posts the stats
+    - cron: "23 15 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: log-nfl-ladders
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install "pandas>=2.2,<3" numpy pyarrow requests "lightgbm>=4.5,<5" pydantic-settings
+
+      - name: Restore ladder log
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/release_data.sh pull data-nfl backend/data/nfl 'nfl_ladder_log.parquet'
+
+      - name: Log and grade
+        run: python -u backend/app/log_ladders.py --sport nfl
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D=backend/data/nfl
+          bash scripts/release_data.sh push data-nfl $D/nfl_ladder_log.parquet $D/nfl_ladder_record.json

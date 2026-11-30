@@ -2,17 +2,24 @@ name: Update NBA
 
 on:
   schedule:
-    # 10:47 AM Central (CDT, UTC-5) = 15:47 UTC. hoopR republishes the
-    # current season's box scores overnight, so last night's games are in by
-    # mid-morning. The 4:47 PM run picks up anything late and refreshes
-    # tonight's schedule/tip times before games start. Off the top of the
-    # hour on purpose (see update_statcast.yml).
+    # Times below are Central STANDARD time (CST, UTC-6), the NBA's main
+    # season. After the March DST change every run lands an hour later
+    # locally (CDT, UTC-5).
+    #
+    # FULL runs: refresh box scores, schedule and game lines, then project.
+    # 9:47 AM CST (15:47 UTC): hoopR republishes the current season's box
+    # scores overnight, so last night's games are usually in by now.
     - cron: "47 15 * * *"
-    # 11:47 AM Central (17:47 UTC in standard time): the box-score source often
-    # posts last night's games after the 9:47 run, so this picks them up
-    # before the afternoon refresh.
+    # 11:47 AM CST (17:47 UTC): picks up box scores posted after the 9:47 run.
     - cron: "47 17 * * *"
+    # 3:47 PM CST (21:47 UTC): late box scores + fresh tip times before games.
     - cron: "47 21 * * *"
+    #
+    # LIGHT runs: projections only (no data refresh), hourly 11:17 AM - 7:17 PM
+    # CST, so a late or skipped run can't leave an early tip out of the log
+    # (Nov 28: the 4 PM ORL-WAS game never logged). Keep in sync with the LIGHT line under env:.
+    - cron: "17 17-23 * * *"
+    - cron: "17 0,1 * * *"
   workflow_dispatch:
     inputs:
       refresh_prior:
@@ -33,6 +40,8 @@ concurrency:
 
 env:
   PYTHONUNBUFFERED: "1"
+  # light = projections only; set from the cron that fired
+  LIGHT: ${{ github.event.schedule == '17 17-23 * * *' || github.event.schedule == '17 0,1 * * *' }}
 
 jobs:
   update:
@@ -47,7 +56,7 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install "pandas>=2.2,<3" numpy pyarrow requests "lightgbm>=4.5,<5"
+        run: pip install "pandas>=2.2,<3" numpy pyarrow requests "lightgbm>=4.5,<5" pydantic-settings
 
       # Restore last season's cached raw file (nba_box_raw_<year>.parquet) so
       # it's only downloaded once, plus the previous schedule in case today's
@@ -66,8 +75,15 @@ jobs:
           bash scripts/release_data.sh pull data-nba backend/data/nba 'nba_projection_plays.parquet'
           bash scripts/release_data.sh pull data-nba backend/data/nba 'nba_projection_plays_shadow.parquet'
           bash scripts/release_data.sh pull data-nba backend/data/nba 'NBA_Props.parquet'
+          bash scripts/release_data.sh pull data-nba backend/data/nba 'nba_ladder_log.parquet'
+          # light runs skip the data refresh, so they project off the
+          # published box scores
+          if [ "$LIGHT" = "true" ]; then
+            bash scripts/release_data.sh pull data-nba backend/data/nba 'nba_player_stats.parquet'
+          fi
 
       - name: Update NBA data
+        if: env.LIGHT != 'true'
         run: |
           ARGS=""
           if [ "${{ github.event.inputs.refresh_prior }}" = "true" ]; then ARGS="--refresh-prior"; fi
@@ -84,15 +100,42 @@ jobs:
         run: python -u backend/app/get_nba_odds_history.py --start 2025-10-21 --max-credits 5000
 
       - name: Project player stats
-        # A projection failure shouldn't stop last night's box scores from publishing
+        id: project
+        # A projection failure shouldn't stop last night's box scores from
+        # publishing -- but the run still goes red at the end (last step).
         continue-on-error: true
         run: python -u backend/app/get_nba_projections.py
+
+      # Every team whose game has tipped (or tips within 90 min) should be in
+      # today's projection log. Warns on every run; fails on the evening runs
+      # (00-02 UTC), when a missing team can no longer be fixed by a later run.
+      - name: Check projection coverage
+        id: coverage
+        continue-on-error: true
+        run: |
+          H=$(date -u +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$H" = "00" ] || [ "$H" = "01" ] || [ "$H" = "02" ]; }; then
+            python -u backend/app/check_nba_coverage.py --strict
+          else
+            python -u backend/app/check_nba_coverage.py
+          fi
 
       - name: Publish data to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           D=backend/data/nba
+          if [ "$LIGHT" = "true" ]; then
+            # projections only -- the box scores/schedule weren't touched
+            bash scripts/release_data.sh push data-nba \
+              $D/nba_projection_model.json \
+              $D/nba_projection_slate.parquet \
+              $D/nba_projection_log.parquet \
+              $D/nba_projection_plays.parquet \
+              $D/nba_projection_plays_shadow.parquet \
+              $D/nba_tier_report.json
+            exit 0
+          fi
           bash scripts/release_data.sh push data-nba \
             $D/nba_player_stats.parquet \
             $D/nba_schedule.parquet \
@@ -105,3 +148,23 @@ jobs:
             $D/nba_projection_plays.parquet \
             $D/nba_projection_plays_shadow.parquet \
             $D/nba_tier_report.json
+
+      # Snapshot the Ladder Builder's current ladders (off the files just
+      # published) and grade past ones -- see log_ladders.py. Not on the site.
+      - name: Log ladder picks
+        continue-on-error: true
+        run: python -u backend/app/log_ladders.py --sport nba
+
+      - name: Publish ladder log
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          D=backend/data/nba
+          bash scripts/release_data.sh push data-nba $D/nba_ladder_log.parquet $D/nba_ladder_record.json
+
+      - name: Fail the run if projections broke
+        if: steps.project.outcome == 'failure' || steps.coverage.outcome == 'failure'
+        run: |
+          echo "::error::project=${{ steps.project.outcome }} coverage=${{ steps.coverage.outcome }} -- see the steps above"
+          exit 1
