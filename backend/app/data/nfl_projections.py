@@ -83,3 +83,21 @@ def get_projections(game_id: Optional[str] = None) -> Dict[str, Any]:
         "accuracy": cal.get("accuracy"), "fit_on": cal.get("fit_on"),
         "min_ev": E.MIN_EV, "min_prob_edge": E.MIN_PROB_EDGE,
     }
+
+
+@ttl_cache(300)
+def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict[str, Any]:
+    """Alt-line Overs our projections like and 3-4 leg ladders at +100+ (app/nfl_ladder.py)."""
+    from app import nfl_ladder as LD
+    proj = get_projections()
+    b = get_projection_bundle() or {}
+    if not proj.get("players"):
+        return {"season": proj.get("season"), "week": proj.get("week"), "legs": [], "ladders": []}
+    try:
+        props = get_props_data("nfl")
+    except Exception:          # noqa: BLE001
+        props = None
+    legs = LD.legs(proj, props, b.get("calibration") or {}, (book or "").lower() or None, only_book, EXCLUDE_BOOKS)
+    return {"season": proj.get("season"), "week": proj.get("week"), "lines_as_of": proj.get("lines_as_of"),
+            "rules": {"min_chance": LD.LEG_MIN_CHANCE, "min_edge": LD.LEG_MIN_EDGE},
+            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}

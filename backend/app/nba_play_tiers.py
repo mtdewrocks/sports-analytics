@@ -107,6 +107,37 @@ def flag_rows(rule: str, today_rows: pd.DataFrame, lines: dict, calibration: dic
         E.CENTER_ON_TYPICAL = was
 
 
+# "rate" shadow rule (Nov 28 2026): pull the lowest- and highest-rate scorers'
+# projections halfway toward their own per-minute rate (last 10 games) x
+# tonight's minutes. Backtest Nov 10-27: more accurate (points miss 4.93 ->
+# 4.87; low scorers +0.8 -> 0.0, top -1.1 -> -0.6) but it would have dropped
+# picks that went +12% -- luck or a real edge? Logged quietly to find out.
+RATE_STATS = {"PTS": (0.377, 0.571), "REB": (0.127, 0.244), "AST": (0.068, 0.157)}  # per-minute: bottom 30% / top 20%
+RATE_PULL = 0.5
+RATE_GAMES = 10
+
+
+def rate_adjusted(rows: pd.DataFrame, history: pd.DataFrame) -> pd.DataFrame:
+    """Tonight's projections with the "rate" pull applied (shadow only)."""
+    h = history.copy()
+    if "Played" in h.columns:
+        h = h[pd.to_numeric(h["Played"], errors="coerce") == 1]
+    h = h[pd.to_numeric(h["MIN"], errors="coerce") > 0]
+    h["GAME DATE"] = pd.to_datetime(h["GAME DATE"])
+    last = h.sort_values("GAME DATE").groupby("PLAYER").tail(RATE_GAMES)
+    tot = last.groupby("PLAYER")[["MIN"] + [s for s in RATE_STATS if s in last.columns]].sum()
+    out = rows.copy()
+    mins = pd.to_numeric(out.get("default_min"), errors="coerce")
+    for s_, (lo, hi) in RATE_STATS.items():
+        if s_ not in tot.columns or s_ not in out.columns:
+            continue
+        rate = out["PLAYER"].map(tot[s_] / tot["MIN"].replace(0, np.nan))
+        naive = rate * mins
+        pull = ((rate < lo) | (rate >= hi)) & naive.notna()
+        out.loc[pull, s_] = out.loc[pull, s_] + RATE_PULL * (naive[pull] - out.loc[pull, s_])
+    return out
+
+
 def _profit(price: float) -> float:
     return price / 100.0 if price > 0 else 100.0 / abs(price)
 

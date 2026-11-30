@@ -201,6 +201,34 @@ def get_projections(game_id: Optional[int] = None, minutes: Optional[Dict[str, f
     }
 
 
+@ttl_cache(300)
+def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict[str, Any]:
+    """Alt-line Overs our projections like and 3-4 leg ladders at +100+
+    (nba_ladder.py), at tonight's default minutes and current lines."""
+    from app import nba_ladder as LD
+    proj = get_projections()
+    if not proj.get("games"):
+        return {"date": proj.get("date"), "legs": [], "ladders": []}
+    slate = get_projection_slate()
+    spreads = {}
+    if slate is not None and {"implied_pts", "abs_spread"} <= set(slate.columns):
+        t = slate.drop_duplicates("TEAM").set_index("TEAM")
+        for tm, r in t.iterrows():
+            opp = t["implied_pts"].get(r["Opponent"]) if "Opponent" in t.columns else None
+            if pd.notna(r["abs_spread"]) and opp is not None and pd.notna(r["implied_pts"]) and pd.notna(opp):
+                spreads[tm] = -float(r["abs_spread"]) if r["implied_pts"] > opp else float(r["abs_spread"])
+    try:
+        props = get_props_data("nba")
+    except Exception:
+        props = pd.DataFrame()
+    _cached_boosters()
+    legs = LD.legs(proj, props, _models.get("calibration"), spreads, (book or "").lower() or None, only_book)
+    return {"date": proj.get("date"), "lines_as_of": proj.get("lines_as_of"),
+            "rules": {"min_chance": LD.LEG_MIN_CHANCE, "min_edge": LD.LEG_MIN_EDGE, "blowout_spread": LD.BLOWOUT_SPREAD,
+                      "min_minutes": LD.MIN_MINUTES},
+            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}
+
+
 # ---------------------------------------------------------------------------
 # Track record
 # ---------------------------------------------------------------------------

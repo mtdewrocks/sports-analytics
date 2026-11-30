@@ -99,3 +99,5 @@ export const getNFLEV = (params: Record<string, any>) => client.get('/api/nfl/ev
 export const getNFLProjections = (gameId?: string) =>
   client.get('/api/nfl/projections', { params: gameId ? { game_id: gameId } : {} });
 export const getNFLProjectionRecord = () => client.get('/api/nfl/projections/record');
+export const getNFLLadder = (onlyFanDuel = false) =>
+  client.get('/api/nfl/projections/ladder', { params: { book: 'fanduel', only_book: onlyFanDuel } });

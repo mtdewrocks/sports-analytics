@@ -249,3 +249,25 @@ def test_over_nudge_adds_two_points_to_overs():
         E.OVER_NUDGE = was
     assert abs(with_n["prob_over"] - without["prob_over"] - 0.02) < 0.002
     assert abs(with_n["prob_over"] + with_n["prob_under"] - 1) < 1e-6
+
+
+def test_nfl_ladder_legs_blend_toward_line_and_skip_non_rb_rushing():
+    import nfl_ladder as LD
+    cal = {"market_weight": {"rec_yds": 0.5, "rush_yds": 0.85},
+           "residuals": {s: {"edges": [], "resid": [list(np.linspace(-30, 30, 121))]} for s in ("rec_yds", "rush_yds")}}
+    proj = {"games": [{"game_id": f"g{i}", "away": f"A{i}", "home": f"H{i}", "kickoff": "2026-12-06T18:00:00Z"} for i in range(3)],
+            "players": [{"player": f"wr{i}", "team": f"A{i}", "position": "WR", "game_id": f"g{i}", "status": None,
+                         "projection": {"rec_yds": 70.0, "rush_yds": 20.0}} for i in range(3)]}
+    rows = []
+    for i in range(3):
+        rows += [{"Player": f"wr{i}", "market": "reception_yds", "Line": 60.5, "bookmakers": "fanduel",
+                  "Over Price": -110, "Under Price": -110, "commence_time": "2026-12-06T18:00:00Z"},
+                 {"Player": f"wr{i}", "market": "reception_yds_alternate", "Line": 49.5, "bookmakers": "fanduel",
+                  "Over Price": -250, "Under Price": None, "commence_time": "2026-12-06T18:00:00Z"},
+                 {"Player": f"wr{i}", "market": "rush_yds", "Line": 5.5, "bookmakers": "fanduel",
+                  "Over Price": -110, "Under Price": -110, "commence_time": "2026-12-06T18:00:00Z"}]
+    legs = LD.legs(proj, pd.DataFrame(rows), cal, "fanduel")
+    assert legs and all(l["market"] == "reception_yds" for l in legs)        # WR rushing never used
+    assert all(abs(l["blended"] - 65.25) < 0.06 for l in legs)                 # halfway toward the 60.5 line
+    lads = LD.ladders(legs)
+    assert lads and lads[0]["decimal"] >= 2.0 and len({l["game_id"] for l in lads[0]["legs"]}) == 3

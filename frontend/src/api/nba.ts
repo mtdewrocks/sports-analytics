@@ -32,3 +32,5 @@ export const getNBAProjections = (gameId?: number) =>
 export const postNBAProjections = (body: { game_id: number; minutes: Record<string, number> }) =>
   client.post('/api/nba/projections', body);
 export const getNBAProjectionRecord = () => client.get('/api/nba/projections/record');
+export const getNBALadder = (onlyFanDuel = false) =>
+  client.get('/api/nba/projections/ladder', { params: { book: 'fanduel', only_book: onlyFanDuel } });

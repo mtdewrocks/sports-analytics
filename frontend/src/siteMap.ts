@@ -72,6 +72,7 @@ const SPORTS: Sport[] = [
         pages: [
           { label: 'Projections', to: '/nfl/projections', description: "Every game simulated snap by snap: projected stats, win chances and the best bets against the lines" },
           { label: 'Props', to: '/nfl/props', description: 'Player prop lines with the best price across books' },
+          { label: 'Ladder Builder', to: '/nfl/props?view=ladder', description: 'Alt-line Overs our projections like, built into +100 ladders' },
         ],
       },
       {
@@ -148,6 +149,7 @@ const SPORTS: Sport[] = [
         label: 'Lines',
         pages: [
           { label: 'Props', to: '/nba/props', description: 'Player prop lines with the best price across books' },
+          { label: 'Ladder Builder', to: '/nba/props?view=ladder', description: 'Alt-line Overs our projections like, built into +100 ladders' },
           { label: 'Gap Bets', to: '/nba/gap-bets', description: 'Plus-money pairs that win unless the player lands on one number, priced by how often he does' },
         ],
       },

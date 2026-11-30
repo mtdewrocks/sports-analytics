@@ -342,3 +342,40 @@ def test_blocks_tracking_only_and_no_zero_block_unders():
     assert low["blocks"]["side"] is None                      # under 0.5 blocks: never flagged
     assert low["blocks"]["tracking"] and not low["rebounds"]["tracking"]
     assert ("blocks", "over", 0.5) not in E.NEVER_FLAG             # overs can still flag (tracking only)
+
+
+def test_rate_shadow_pulls_low_and_high_scorers_only():
+    import nba_play_tiers as T
+    hist = pd.DataFrame({"PLAYER": ["low"] * 10 + ["mid"] * 10 + ["star"] * 10, "GAME DATE": list(pd.date_range("2026-11-01", periods=10)) * 3,
+                         "MIN": [28] * 30, "PTS": [7] * 10 + [13] * 10 + [22] * 10, "REB": [4] * 30, "AST": [3] * 30, "Played": [1] * 30})
+    rows = pd.DataFrame({"PLAYER": ["low", "mid", "star"], "default_min": [30.0] * 3, "PTS": [10.0, 14.0, 22.0],
+                         "REB": [4.0] * 3, "AST": [3.0] * 3})
+    out = T.rate_adjusted(rows, hist)
+    assert abs(out.loc[0, "PTS"] - (10 + 0.5 * (7 / 28 * 30 - 10))) < 1e-9     # low scorer pulled down toward 7.5
+    assert out.loc[1, "PTS"] == 14.0                                          # middle untouched
+    assert out.loc[2, "PTS"] > 22.0                                           # star (0.79/min) pulled up toward 23.6
+
+
+def test_ladder_legs_and_ladders():
+    import nba_ladder as LD
+    cal = {s: {"edges": [], "ratios": [list(np.linspace(0.5, 1.5, 201))]} for s in ("PTS", "REB", "AST", "3PM", "PRA")}
+    def player(name, pts):
+        return {"player": name, "status": None, "minutes": 32.0,
+                "projection": {"PTS": pts, "REB": 5.0, "AST": 4.0, "3PM": 1.0, "PRA": pts + 9}}
+    games = {"games": [{"game_id": i, "away": f"A{i}", "home": f"H{i}", "start_utc": "2026-12-01T00:00:00Z",
+                        "teams": [{"team": f"A{i}", "players": [player(f"p{i}", 26.0)]},
+                                  {"team": f"H{i}", "players": [player(f"q{i}", 26.0)]}]} for i in range(4)]}
+    rows = []
+    for i in range(4):
+        for nm in (f"p{i}", f"q{i}"):
+            rows += [{"Player": nm, "market": "points", "Line": 25.5, "bookmakers": "fanduel", "Over Price": -110,
+                      "Under Price": -110, "commence_time": "2026-12-01T00:10:00Z"},
+                     {"Player": nm, "market": "points_alternate", "Line": 19.5, "bookmakers": "fanduel", "Over Price": -200,
+                      "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"},
+                     {"Player": nm, "market": "points_alternate", "Line": 19.5, "bookmakers": "prizepicks", "Over Price": 300,
+                      "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"}]
+    legs = LD.legs(games, pd.DataFrame(rows), cal, prefer_book="fanduel")
+    assert legs and all(l["book"] == "FanDuel" for l in legs)               # DFS apps never used
+    assert all(abs(l["chance"] - 0.5 * (l["model_chance"] + l["market_chance"])) < 1e-3 for l in legs)
+    lads = LD.ladders(legs)
+    assert lads and all(x["decimal"] >= 2.0 and len({l["game_id"] for l in x["legs"]}) == len(x["legs"]) for x in lads)

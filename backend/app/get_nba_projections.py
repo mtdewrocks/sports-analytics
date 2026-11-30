@@ -400,9 +400,14 @@ def main() -> int:
         print(f"plays flagged today (expected return >= {E.MIN_EV:.0%}): {len(plays)}")
         # shadow: the pre-Nov 13 rule on the same lines, for a before/after
         shadow = T.flag_rows("old", today_rows, lines, cal, alt_for, hist, center=False, edges=E)
+        # "rate" rule: low/high scorers pulled toward their own rate (signal or luck?)
+        shadow += T.flag_rows("rate", T.rate_adjusted(today_rows, history), lines, cal, alt_for, hist,
+                              center=True, edges=E)
         T.update_log(OUT / "nba_projection_plays_shadow.parquet", shadow, ran)
-        print(f"  old rule would flag: {len(shadow)} "
-              f"({sum(p['side'] == 'under' for p in shadow)} unders) vs {sum(p['side'] == 'under' for p in plays)} unders now")
+        for rn in ("old", "rate"):
+            sh = [p for p in shadow if p["rule"] == rn]
+            print(f"  {rn} rule would flag: {len(sh)} ({sum(p['side'] == 'under' for p in sh)} unders) "
+                  f"vs {len(plays)} ({sum(p['side'] == 'under' for p in plays)} unders) live")
         try:
             frames = [pd.read_parquet(OUT / f) for f in ("nba_projection_plays.parquet", "nba_projection_plays_shadow.parquet")
                       if (OUT / f).exists()]
