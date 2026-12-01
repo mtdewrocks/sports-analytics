@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 12,
   "games_total": 17,
-  "generated_at": "2026-11-30T17:20:42.341488+00:00",
+  "generated_at": "2026-12-01T04:38:53.970377+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -22467,8 +22467,8 @@
       "losses": 1
     },
     "CAR": {
-      "games_played": 10,
-      "wins": 5,
+      "games_played": 11,
+      "wins": 6,
       "losses": 5
     },
     "CHI": {
@@ -22482,9 +22482,9 @@
       "losses": 3
     },
     "TB": {
-      "games_played": 10,
+      "games_played": 11,
       "wins": 3,
-      "losses": 7
+      "losses": 8
     },
     "DET": {
       "games_played": 11,
