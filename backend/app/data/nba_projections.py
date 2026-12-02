@@ -201,10 +201,23 @@ def get_projections(game_id: Optional[int] = None, minutes: Optional[Dict[str, f
     }
 
 
+@ttl_cache(600)
+def _ladder_recent() -> Dict[tuple, list]:
+    """Each player's last 10 results this season by market (ladder hit rates)."""
+    from app import nba_ladder as LD
+    from app.data.loader import get_nba_all_seasons
+    try:
+        return LD.recent_lines(get_nba_all_seasons())
+    except Exception as e:                            # noqa: BLE001 -- no history -> no legs, not a 500
+        print(f"ladder history unavailable: {e}")
+        return {}
+
+
 @ttl_cache(300)
 def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict[str, Any]:
-    """Alt-line Overs our projections like and 3-4 leg ladders at +100+
-    (nba_ladder.py), at tonight's default minutes and current lines."""
+    """Heavy-favorite alt-line Overs with cushion over the line and a strong
+    last 10, and 3-5 leg ladders at +100 to +250 (nba_ladder.py), at
+    tonight's default minutes and current lines."""
     from app import nba_ladder as LD
     proj = get_projections()
     if not proj.get("games"):
@@ -222,10 +235,15 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict
     except Exception:
         props = pd.DataFrame()
     _cached_boosters()
-    legs = LD.legs(proj, props, _models.get("calibration"), spreads, (book or "").lower() or None, only_book)
+    legs = LD.legs(proj, props, _models.get("calibration"), spreads, (book or "").lower() or None, only_book,
+                   recent=_ladder_recent())
     return {"date": proj.get("date"), "lines_as_of": proj.get("lines_as_of"),
-            "rules": {"min_chance": LD.LEG_MIN_CHANCE, "min_edge": LD.LEG_MIN_EDGE, "blowout_spread": LD.BLOWOUT_SPREAD,
-                      "min_minutes": LD.MIN_MINUTES},
+            "rules": {"min_price": LD.LEG_MIN_PRICE, "max_price": LD.LEG_MAX_PRICE,
+                      "min_line": min(LD.MIN_LINE.values()),
+                      "cushion": {LD.E.LABELS[m]: {"min": a, "min_pct": p} for m, (a, p) in LD.CUSHION.items()},
+                      "l10_min_rate": LD.L10_MIN_RATE, "l10_games": LD.L10_GAMES, "l10_min_games": LD.L10_MIN_GAMES,
+                      "min_legs": LD.MIN_LEGS, "max_legs": LD.MAX_LEGS,
+                      "blowout_spread": LD.BLOWOUT_SPREAD, "min_minutes": LD.MIN_MINUTES},
             "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}
 
 

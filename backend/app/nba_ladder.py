@@ -1,30 +1,34 @@
-"""NBA ladder builder: alt-line Overs our projections like, combined into
-3-4 leg parlays that pay +100 or better (Shawn's ladder challenge rules).
+"""NBA ladder builder: heavy-favorite alt-line Overs where our projection has
+real cushion over the line AND the player has been clearing it lately,
+combined into 3-5 leg ladders paying +100 to +250 (Shawn's ladder challenge).
 
 Each leg is a REAL posted Over -- main line or a book's alternate ladder
-("25+ points") -- at the book's own price, never an estimated one. Our chance
-comes straight from the projection's range of outcomes (prob_over). On the
-main lines those chances are shrunk toward 50/50 and blended with the book,
-but at the tails the raw ones hold up: Nov 10-29 2026, 14,600 player-lines,
-model 75% -> actual 75%, 85% -> 87%, 95% -> 96%. Threes run a few points
-hot (65% -> 49% at the low end), so they get a haircut.
+("15+ points") -- at the book's own price, never an estimated one.
 
-Our chance is then blended 50/50 with the BOOKS' view of the same rung (as
-on the main lines, MARKET_WEIGHT): find the projection at which our range of
-outcomes matches the main line's no-vig price, and read the rung off that.
-Without the blend, a projection well above the market (Jamal Murray 27.2 vs a
-22.5 line, Nov 30) turned "25+" into a 62% leg at +154 -- the main-line
-record says those disagreements are where the model is most often wrong.
+Rules (Dec 1 2026; replaced the chance/edge/EV filters, which picked
+near-even toss-ups like LaRavia 6+ points at -135). A leg qualifies when ALL
+hold:
+  - price LEG_MIN_PRICE to LEG_MAX_PRICE (-500 to -170): a real favorite, but
+    not a -1000 leg that adds nothing;
+  - main stats only (points, rebounds, assists, PRA -- no threes), line
+    MIN_LINE (3.5, i.e. "4+") or higher;
+  - CUSHION: projection - line beats both an absolute and a % minimum for the
+    market (points 4 and 20%, rebounds/assists 2 and 25%, PRA 5 and 15%);
+  - he cleared that exact line in L10_MIN_RATE (80%) of his last L10_GAMES
+    games this season, with at least L10_MIN_GAMES played (8/10, or 80% of
+    fewer);
+  - he's projected for MIN_MINUTES+, isn't Out/Doubtful, isn't on a team
+    favored by BLOWOUT_SPREAD+ (minutes assume a normal game), and the line
+    is for THIS game.
+Example: Austin Reaves projected 22, "15+ points" at -370, 9 of his last 10.
 
-A leg qualifies when:
-  - our chance >= LEG_MIN_CHANCE and beats the book's implied chance by
-    LEG_MIN_EDGE (we're more confident than the price);
-  - he's projected for MIN_MINUTES+, isn't Out/Doubtful, and the price
-    isn't a "check before betting" gap (edges too big to be real);
-  - not on a team favored by BLOWOUT_SPREAD+ (minutes assume a normal game).
+The blended chance (our outcome range 50/50 with the books' view of the
+rung, as before) is still worked out, for display only.
+
 Ladders: legs from different games (separate-game legs multiply; same-game
 ones need the book's SGP price), one leg per player, at least two teams,
-combined price >= +100. Ranked by chance of the whole ladder hitting.
+combined price +100 to +250, ranked by their weakest leg's cushion %, then
+the product of the legs' L10 rates.
 """
 from __future__ import annotations
 
@@ -39,16 +43,31 @@ try:
 except ImportError:                                   # pragma: no cover
     import nba_projection_edges as E
 
-LEG_MIN_CHANCE = 0.62
-LEG_MAX_CHANCE = 0.97          # a -3000 leg adds nothing
-LEG_MIN_EDGE = 0.03            # our chance - book's implied chance (vig included)
-SUSPECT_EDGE = 0.25            # bigger gaps usually mean news the model doesn't know
+LEG_MIN_PRICE = -500           # shorter than this adds almost nothing to the ladder
+LEG_MAX_PRICE = -170           # longer than this is closer to a toss-up than a ladder leg
+# market -> (minimum projection - line, minimum (projection - line) / line).
+# Main stats only: threes were dropped Dec 1 2026 (Nov 30 replay: every
+# ladder was built from "1+ threes" legs and one cold night sank them).
+CUSHION = {
+    "points": (4.0, 0.20),
+    "rebounds": (2.0, 0.25),
+    "assists": (2.0, 0.25),
+    "points_rebounds_assists": (5.0, 0.15),
+}
+# Lowest line a leg can use (Dec 1 2026: "2+ assists" legs sank every losing
+# Nov 30 ladder). 3.5 = "4+".
+MIN_LINE = {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5}
+L10_GAMES = 10
+L10_MIN_GAMES = 6              # games played this season before a hit rate counts
+L10_MIN_RATE = 0.80            # 8 of 10 (or 80% of fewer)
 MIN_MINUTES = 20.0
 BLOWOUT_SPREAD = 10.0
+MIN_LEGS, MAX_LEGS = 3, 5      # four -370 legs only pay ~+86
 MIN_DECIMAL = 2.0              # +100
-MAX_DECIMAL = 3.5              # keep ladders ladders, not long shots
-POOL = 18                      # best-value + safest legs considered for combinations
-CHANCE_HAIRCUT = {"3PM": 0.06}
+MAX_DECIMAL = 3.5              # +250
+POOL = 25                      # top-ranked legs considered for combinations
+CHANCE_POOL = 18               # NFL combiner (chance_ladders): best-value + safest legs
+CHANCE_HAIRCUT = {"3PM": 0.06}  # NFL-style chance_ladders / display only
 REAL_BOOKS_EXCLUDE = {"prizepicks", "underdog", "pick6", "dabble_us_dfs", "sleeper", "betr_us_dfs"}
 BOOK_LABEL = {"fanduel": "FanDuel", "draftkings": "DraftKings", "betmgm": "BetMGM", "fanatics": "Fanatics",
               "espnbet": "ESPN Bet", "pinnacle": "Pinnacle", "caesars": "Caesars"}
@@ -118,27 +137,77 @@ def alt_overs(props: pd.DataFrame) -> pd.DataFrame:
     return df[keep].drop_duplicates(["_k", "base", "Line", "bookmakers"])
 
 
+def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]:
+    """(match_key, market) -> his last n results THIS season, oldest first.
+    Accepts the pipeline's columns (PLAYER, GAME DATE, Played, Season) or the
+    site loader's lower-case ones."""
+    if history is None or history.empty:
+        return {}
+    h = history.rename(columns={"player": "PLAYER", "game_date": "GAME DATE", "played": "Played", "season": "Season",
+                                "pts": "PTS", "reb": "REB", "ast": "AST", "3pm": "3PM", "min": "MIN"})
+    if "Season" in h.columns:
+        h = h[pd.to_numeric(h["Season"], errors="coerce") == pd.to_numeric(h["Season"], errors="coerce").max()]
+    if "Played" in h.columns:
+        h = h[pd.to_numeric(h["Played"], errors="coerce") == 1]
+    elif "MIN" in h.columns:
+        h = h[pd.to_numeric(h["MIN"], errors="coerce") > 0]
+    h = h.assign(_d=pd.to_datetime(h["GAME DATE"])).sort_values("_d").groupby("PLAYER").tail(n)
+    out: Dict[tuple, list] = {}
+    for p, g in h.groupby("PLAYER"):
+        k = E.match_key(p)
+        for m, parts in E.MARKETS.items():
+            if m in CUSHION and all(c in g.columns for c in parts):
+                out[(k, m)] = g[list(parts)].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).tolist()
+    return out
+
+
+def cushion_ok(market: str, projection: float, line: float) -> bool:
+    need_abs, need_pct = CUSHION[market]
+    c = projection - line
+    return c >= need_abs and line > 0 and c / line >= need_pct
+
+
+def l10(vals: Optional[list], line: float):
+    """(hits, games) over his last L10_GAMES this season at this line."""
+    v = [x for x in (vals or [])[-L10_GAMES:] if x is not None]
+    return sum(1 for x in v if x > line), len(v)
+
+
+def l10_ok(hits: int, games: int) -> bool:
+    return games >= L10_MIN_GAMES and hits / games >= L10_MIN_RATE
+
+
+def price_ok(price: float) -> bool:
+    return LEG_MIN_PRICE <= price <= LEG_MAX_PRICE
+
+
 def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Optional[Dict[str, float]] = None,
-         prefer_book: Optional[str] = None, only_book: bool = False) -> List[dict]:
-    """Qualifying alt-line Overs for tonight, best price per line (or the
-    preferred book's price when it's within 5 cents of the best). only_book:
-    that book's lines only (Shawn places ladders on FanDuel)."""
+         prefer_book: Optional[str] = None, only_book: bool = False, recent: Optional[Dict[tuple, list]] = None) -> List[dict]:
+    """Qualifying alt-line Overs for tonight (rules in the module docstring),
+    best price per line -- or the preferred book's when it's within 5 cents
+    and still in the price band. only_book: that book's lines only (Shawn
+    places ladders on FanDuel). recent: recent_lines(history)."""
     ov = alt_overs(props)
     if only_book and prefer_book and not ov.empty:
         ov = ov[ov["bookmakers"].str.lower() == prefer_book]
     if ov.empty:
         return []
-    spreads = spreads or {}
+    ov = ov[ov["base"].isin(CUSHION) & ov["Over Price"].between(LEG_MIN_PRICE, LEG_MAX_PRICE)]
+    ov = ov[ov["Line"] >= ov["base"].map(MIN_LINE).fillna(0)]
+    spreads, recent = spreads or {}, recent or {}
     mains = E.main_lines(props, REAL_BOOKS_EXCLUDE)
     out = []
     by_key = {k: g for k, g in ov.groupby("_k")}
     for game in projections.get("games", []):
         for t in game["teams"]:
             fav = spreads.get(t["team"])                 # team's spread: negative = favored
+            if fav is not None and fav <= -BLOWOUT_SPREAD:
+                continue
             for p in t["players"]:
-                if p.get("status") in ("Out", "Doubtful") or p["minutes"] < MIN_MINUTES:
+                if p.get("status") in ("Out", "Doubtful") or (p.get("minutes") or 0) < MIN_MINUTES:
                     continue
-                g = by_key.get(E.match_key(p["player"]))
+                key = E.match_key(p["player"])
+                g = by_key.get(key)
                 if g is None:
                     continue
                 g = _same_game(g, game.get("start_utc"))       # his line for THIS game, not his next one
@@ -146,21 +215,12 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                     continue
                 proj = p["projection"]
                 for (m, line), lg in g.groupby(["base", "Line"]):
-                    stat = E.CAL_KEY.get(m)
-                    if m in getattr(E, "TRACK_ONLY", set()) or m in ("turnovers",) or stat is None:
-                        continue
+                    line = float(line)
                     pv = sum(proj.get(s, 0) for s in E.MARKETS[m]) if m != "points_rebounds_assists" else proj.get("PRA")
-                    ours = E.prob_over(stat, pv, float(line), calibration)
-                    if ours is None:
+                    if pv is None or not cushion_ok(m, float(pv), line):
                         continue
-                    ours = ours - CHANCE_HAIRCUT.get(stat, 0.0)
-                    book_view = _book_view(mains.get((E.match_key(p["player"]), m)), stat, float(line), calibration, pv)
-                    if book_view is None:
-                        continue                                    # no two-way main line to anchor the books' view
-                    chance = (1 - E.MARKET_WEIGHT) * ours + E.MARKET_WEIGHT * book_view
-                    if not (LEG_MIN_CHANCE <= chance <= LEG_MAX_CHANCE):
-                        continue
-                    if fav is not None and fav <= -BLOWOUT_SPREAD:
+                    hits, n = l10(recent.get((key, m)), line)
+                    if not l10_ok(hits, n):
                         continue
                     best = lg.sort_values("Over Price", ascending=False).iloc[0]
                     if prefer_book:
@@ -168,42 +228,84 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                         if len(pb) and pb["Over Price"].iloc[0] >= best["Over Price"] - 5:
                             best = pb.iloc[0]
                     price = float(best["Over Price"])
+                    # display only: our range blended with the books' view of the rung
+                    stat = E.CAL_KEY.get(m)
+                    ours = E.prob_over(stat, pv, line, calibration) if calibration else None
+                    chance = None
+                    if ours is not None:
+                        ours -= CHANCE_HAIRCUT.get(stat, 0.0)
+                        bv = _book_view(mains.get((key, m)), stat, line, calibration, pv)
+                        chance = ours if bv is None else (1 - E.MARKET_WEIGHT) * ours + E.MARKET_WEIGHT * bv
                     imp = _implied(price)
-                    edge = chance - imp
-                    if edge < LEG_MIN_EDGE or edge > SUSPECT_EDGE:
-                        continue
                     out.append({
                         "player": p["player"], "team": t["team"], "game_id": game["game_id"],
                         "game": f"{game['away']} @ {game['home']}", "start_utc": game.get("start_utc"),
-                        "market": m, "label": E.LABELS[m], "line": float(line), "threshold": int(np.floor(line)) + 1,
-                        "projection": round(float(pv), 1), "minutes": p["minutes"],
+                        "market": m, "label": E.LABELS[m], "line": line, "threshold": int(np.floor(line)) + 1,
+                        "projection": round(float(pv), 1), "minutes": p.get("minutes"),
+                        "cushion": round(float(pv) - line, 1), "cushion_pct": round((float(pv) - line) / line, 3),
+                        "l10_hits": int(hits), "l10_games": int(n), "l10_rate": round(hits / n, 3),
                         "price": int(price), "book": BOOK_LABEL.get(str(best["bookmakers"]).lower(), best["bookmakers"]),
                         "link": best.get("Over Link") if isinstance(best.get("Over Link"), str) else None,
-                        "chance": round(float(chance), 3), "model_chance": round(float(ours), 3),
-                        "market_chance": round(float(book_view), 3), "book_chance": round(float(imp), 3),
-                        "edge": round(float(edge), 3), "ev": round(float(chance * E.american_to_decimal(price) - 1), 3),
-                        "spread": fav,
+                        "chance": None if chance is None else round(float(chance), 3),
+                        "book_chance": round(float(imp), 3), "spread": fav,
                     })
-    # per player-market, keep the most useful rungs: the best EV line and the
-    # safest qualifying line
     df = pd.DataFrame(out)
     if df.empty:
         return []
+    # per player-market at most 2 rungs: the deepest cushion and the best price
     keep = []
     for _, g in df.groupby(["player", "market"]):
-        keep.append(g.sort_values("ev", ascending=False).iloc[0])
-        safest = g.sort_values("chance", ascending=False).iloc[0]
-        if safest["line"] != keep[-1]["line"]:
-            keep.append(safest)
-    return pd.DataFrame(keep).sort_values("ev", ascending=False).to_dict("records")
+        deep = g.sort_values(["cushion_pct", "l10_rate", "price"], ascending=[False, False, True]).iloc[0]
+        keep.append(deep)
+        priced = g.sort_values(["price", "cushion_pct"], ascending=[False, False]).iloc[0]
+        if priced["line"] != deep["line"]:
+            keep.append(priced)
+    ranked = pd.DataFrame(keep).sort_values(["cushion_pct", "l10_rate", "price"], ascending=[False, False, True])
+    return [{k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()} for r in ranked.to_dict("records")]
 
 
 def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
-    """The n 3-4 leg ladders at +100 or better most likely to hit."""
+    """Up to n 3-5 leg ladders at +100 to +250, ranked by their weakest leg's
+    cushion %, then the product of the legs' L10 rates. all_legs comes
+    ranked from legs()."""
+    pool = all_legs[:POOL]
+    found = []
+    for size in range(MIN_LEGS, MAX_LEGS + 1):
+        for combo in combinations(pool, size):
+            if len({c["game_id"] for c in combo}) < size or len({c["player"] for c in combo}) < size:
+                continue
+            if len({c["team"] for c in combo}) < 2:
+                continue
+            dec = float(np.prod([E.american_to_decimal(c["price"]) for c in combo]))
+            if not (MIN_DECIMAL <= dec <= MAX_DECIMAL):
+                continue
+            ch = [c.get("chance") for c in combo]
+            chance = float(np.prod(ch)) if all(x is not None for x in ch) else None
+            found.append({"legs": list(combo), "price": _american(dec), "decimal": round(dec, 2),
+                          "chance": None if chance is None else round(chance, 3), "book_chance": round(1 / dec, 3),
+                          "ev": None if chance is None else round(chance * dec - 1, 3),
+                          "min_cushion_pct": round(min(c["cushion_pct"] for c in combo), 3),
+                          "l10_product": round(float(np.prod([c["l10_rate"] for c in combo])), 3)})
+    found.sort(key=lambda x: (-x["min_cushion_pct"], -x["l10_product"], len(x["legs"])))
+    picked, used = [], set()
+    for f in found:                                    # different ladders, not one leg swapped
+        sig = {(c["player"], c["market"]) for c in f["legs"]}
+        if len(sig & used) >= 2:
+            continue
+        picked.append(f)
+        used |= sig
+        if len(picked) >= n:
+            break
+    return picked
+
+
+def chance_ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
+    """The n 3-4 leg ladders at +100 to +250 most likely to hit, by our
+    chance (the NFL builder's combiner)."""
     # the best-value legs AND the safest ones -- a ladder near +100 needs some
     # heavy favorites (a -360 "15+ points" rung), which never rank high on value
-    by_ev = sorted(all_legs, key=lambda x: (-x["ev"], -x["chance"]))[:POOL]
-    by_chance = sorted([x for x in all_legs if x["ev"] >= 0.03], key=lambda x: -x["chance"])[:POOL]
+    by_ev = sorted(all_legs, key=lambda x: (-x["ev"], -x["chance"]))[:CHANCE_POOL]
+    by_chance = sorted([x for x in all_legs if x["ev"] >= 0.03], key=lambda x: -x["chance"])[:CHANCE_POOL]
     pool = list({(x["player"], x["market"], x["line"]): x for x in by_ev + by_chance}.values())
     found = []
     for size in (3, 4):

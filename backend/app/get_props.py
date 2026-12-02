@@ -374,6 +374,31 @@ def to_over_under(df: pd.DataFrame, cfg: SportConfig) -> pd.DataFrame:
     return merged
 
 
+def _out_market(m: str, cfg) -> str:
+    """A market's name as written to the output file (prefix stripped)."""
+    for prefix in cfg.strip_prefixes:
+        m = m.replace(prefix, "")
+    return m
+
+
+def other_tier_rows(previous: pd.DataFrame, refreshed: set, core_ids: set, alt_ids: set, cfg) -> pd.DataFrame:
+    """Rows to keep for games this run DID refresh, from the tier it didn't.
+
+    A core-only refresh (main lines due, ladders not) used to drop the game's
+    saved alternate ladders outright, so they vanished for hours until the
+    next alt-tier pull (Dec 1 2026: no NBA alt lines at all by afternoon, so
+    the Ladder Builder had nothing to work with). The same in reverse for an
+    alt-only refresh. Each tier is replaced only when it came back."""
+    if previous.empty or not refreshed or "market" not in previous.columns:
+        return previous.iloc[0:0]
+    alt_names = {_out_market(m, cfg) for m in cfg.alt_markets}
+    ev, is_alt = previous["event_id"], previous["market"].isin(alt_names)
+    in_run = ev.isin(refreshed)
+    keep_alt = in_run & is_alt & ~ev.isin(alt_ids)
+    keep_core = in_run & ~is_alt & ~ev.isin(core_ids)
+    return previous[keep_alt | keep_core]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sport", required=True, choices=sorted(SPORTS))
@@ -482,6 +507,7 @@ def main() -> int:
             age_hours = (pd.Timestamp.now(tz="UTC") - started).dt.total_seconds() / 3600.0
             recently_started = age_hours.between(0, RETAIN_LIVE_HOURS)
         keep = previous[still_upcoming | (recently_started & ~previous["event_id"].isin(refreshed))]
+        keep = pd.concat([keep, other_tier_rows(previous, refreshed, core_ids, alt_ids, cfg)], ignore_index=True)
         if not fresh.empty:
             prior_alt = _last_seen(previous, "alt_fetched_at")
             prior_core = _last_seen(previous, "fetched_at")

@@ -356,26 +356,110 @@ def test_rate_shadow_pulls_low_and_high_scorers_only():
     assert out.loc[2, "PTS"] > 22.0                                           # star (0.79/min) pulled up toward 23.6
 
 
-def test_ladder_legs_and_ladders():
-    import nba_ladder as LD
-    cal = {s: {"edges": [], "ratios": [list(np.linspace(0.5, 1.5, 201))]} for s in ("PTS", "REB", "AST", "3PM", "PRA")}
-    def player(name, pts):
-        return {"player": name, "status": None, "minutes": 32.0,
+def _ladder_slate(n_games=4, pts=22.0, minutes=32.0):
+    def player(name):
+        return {"player": name, "status": None, "minutes": minutes,
                 "projection": {"PTS": pts, "REB": 5.0, "AST": 4.0, "3PM": 1.0, "PRA": pts + 9}}
-    games = {"games": [{"game_id": i, "away": f"A{i}", "home": f"H{i}", "start_utc": "2026-12-01T00:00:00Z",
-                        "teams": [{"team": f"A{i}", "players": [player(f"p{i}", 26.0)]},
-                                  {"team": f"H{i}", "players": [player(f"q{i}", 26.0)]}]} for i in range(4)]}
-    rows = []
-    for i in range(4):
-        for nm in (f"p{i}", f"q{i}"):
-            rows += [{"Player": nm, "market": "points", "Line": 25.5, "bookmakers": "fanduel", "Over Price": -110,
-                      "Under Price": -110, "commence_time": "2026-12-01T00:10:00Z"},
-                     {"Player": nm, "market": "points_alternate", "Line": 19.5, "bookmakers": "fanduel", "Over Price": -200,
-                      "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"},
-                     {"Player": nm, "market": "points_alternate", "Line": 19.5, "bookmakers": "prizepicks", "Over Price": 300,
-                      "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"}]
-    legs = LD.legs(games, pd.DataFrame(rows), cal, prefer_book="fanduel")
-    assert legs and all(l["book"] == "FanDuel" for l in legs)               # DFS apps never used
-    assert all(abs(l["chance"] - 0.5 * (l["model_chance"] + l["market_chance"])) < 1e-3 for l in legs)
+    return {"games": [{"game_id": i, "away": f"A{i}", "home": f"H{i}", "start_utc": "2026-12-01T00:00:00Z",
+                       "teams": [{"team": f"A{i}", "players": [player(f"p{i}")]},
+                                 {"team": f"H{i}", "players": [player(f"q{i}")]}]} for i in range(n_games)]}
+
+
+def _alt(name, line, price, book="fanduel", market="points_alternate"):
+    return {"Player": name, "market": market, "Line": line, "bookmakers": book, "Over Price": price,
+            "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"}
+
+
+def _recent(names, vals, market="points"):
+    import nba_ladder as LD
+    return {(LD.E.match_key(n), market): list(vals) for n in names}
+
+
+def test_ladder_rejects_toss_up_price_even_with_big_cushion():
+    import nba_ladder as LD
+    g = _ladder_slate(1)
+    props = pd.DataFrame([_alt("p0", 14.5, -135), _alt("q0", 14.5, -135)])
+    legs = LD.legs(g, props, {}, recent=_recent(["p0", "q0"], [20] * 10))
+    assert legs == []                                             # -135 is outside -500..-170
+
+
+def test_ladder_accepts_reaves_style_leg():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=22.0)
+    props = pd.DataFrame([_alt("p0", 14.5, -370)])
+    legs = LD.legs(g, props, {}, recent=_recent(["p0"], [20] * 9 + [12]))
+    assert len(legs) == 1
+    l = legs[0]
+    assert l["threshold"] == 15 and l["price"] == -370 and l["book"] == "FanDuel"
+    assert l["cushion"] == 7.5 and abs(l["cushion_pct"] - 7.5 / 14.5) < 1e-3
+    assert (l["l10_hits"], l["l10_games"]) == (9, 10)
+
+
+def test_ladder_leg_rules():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=22.0)
+    ok = [20] * 10
+    # cushion: 22 vs 19.5 is +2.5 (< 4 points)
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 19.5, -300)]), {}, recent=_recent(["p0"], ok)) == []
+    # last 10: 7/10 isn't enough, 8/10 is
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -300)]), {}, recent=_recent(["p0"], [20] * 7 + [10] * 3)) == []
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -300)]), {}, recent=_recent(["p0"], [20] * 8 + [10] * 2))
+    # fewer than 6 games this season: no leg; 6 of 6 is fine
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -300)]), {}, recent=_recent(["p0"], [20] * 5)) == []
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -300)]), {}, recent=_recent(["p0"], [20] * 6))
+    # too short a price (-600) and DFS apps are never used
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -600)]), {}, recent=_recent(["p0"], ok)) == []
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 14.5, -300, book="prizepicks")]), {}, recent=_recent(["p0"], ok)) == []
+    # under 20 projected minutes
+    short = _ladder_slate(1, pts=22.0, minutes=18.0)
+    assert LD.legs(short, pd.DataFrame([_alt("p0", 14.5, -300)]), {}, recent=_recent(["p0"], ok)) == []
+    # lines below 3.5 are never used: "2+ assists" is out, "4+ assists" is fine
+    g["games"][0]["teams"][0]["players"][0]["projection"]["AST"] = 8.0
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 1.5, -300, market="assists_alternate")]), {},
+                   recent=_recent(["p0"], [8] * 10, market="assists")) == []
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 3.5, -300, market="assists_alternate")]), {},
+                   recent=_recent(["p0"], [8] * 10, market="assists"))
+    # threes are never ladder legs (main stats only)
+    g3 = _ladder_slate(1)
+    g3["games"][0]["teams"][0]["players"][0]["projection"]["3PM"] = 3.0
+    thr = pd.DataFrame([_alt("p0", 0.5, -400, market="threes_alternate")])
+    assert LD.legs(g3, thr, {}, recent=_recent(["p0"], [4] * 10, market="threes")) == []
+
+
+def test_ladder_keeps_two_rungs_and_ranks_by_cushion():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=22.0)
+    props = pd.DataFrame([_alt("p0", 12.5, -480), _alt("p0", 14.5, -370), _alt("p0", 15.5, -300),
+                          _alt("q0", 16.5, -250)])
+    legs = LD.legs(g, props, {}, recent=_recent(["p0", "q0"], [20] * 10))
+    p0 = [l["line"] for l in legs if l["player"] == "p0"]
+    assert sorted(p0) == [12.5, 15.5]                             # deepest cushion + best price
+    assert [l["cushion_pct"] for l in legs] == sorted([l["cushion_pct"] for l in legs], reverse=True)
+
+
+def test_ladder_combinations():
+    import nba_ladder as LD
+    g = _ladder_slate(5, pts=22.0)
+    names = [f"{x}{i}" for i in range(5) for x in "pq"]
+    props = pd.DataFrame([_alt(n, 14.5, -300) for n in names])
+    legs = LD.legs(g, props, {}, recent=_recent(names, [20] * 10))
     lads = LD.ladders(legs)
-    assert lads and all(x["decimal"] >= 2.0 and len({l["game_id"] for l in x["legs"]}) == len(x["legs"]) for x in lads)
+    assert lads
+    for x in lads:
+        assert LD.MIN_LEGS <= len(x["legs"]) <= LD.MAX_LEGS
+        assert 2.0 <= x["decimal"] <= 3.5                         # +100 to +250
+        assert len({l["game_id"] for l in x["legs"]}) == len(x["legs"])
+        assert len({l["team"] for l in x["legs"]}) >= 2
+    # -300 legs: 3 pay +137, 4 pay +216, 5 pay +321 (too long)
+    assert {len(x["legs"]) for x in lads} <= {3, 4}
+    for a_, b_ in zip(lads, lads[1:]):
+        assert len({(l["player"], l["market"]) for l in a_["legs"]} & {(l["player"], l["market"]) for l in b_["legs"]}) < 2
+
+
+def test_recent_lines_uses_this_season_only():
+    import nba_ladder as LD
+    h = pd.DataFrame({"PLAYER": ["x"] * 12, "GAME DATE": pd.date_range("2026-04-01", periods=12),
+                      "Season": [2026] * 6 + [2027] * 6, "Played": [1] * 12, "PTS": [5] * 6 + [20] * 6,
+                      "REB": [1] * 12, "AST": [1] * 12, "3PM": [0] * 12})
+    v = LD.recent_lines(h)[(LD.E.match_key("x"), "points")]
+    assert v == [20] * 6

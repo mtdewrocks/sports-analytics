@@ -27,11 +27,11 @@ import pandas as pd
 try:
     from app import nfl_projection_edges as E
     from app import nfl_projection_model as MM
-    from app.nba_ladder import BOOK_LABEL, REAL_BOOKS_EXCLUDE, ladders  # noqa: F401  (shared combiner)
+    from app.nba_ladder import BOOK_LABEL, REAL_BOOKS_EXCLUDE, chance_ladders as ladders  # noqa: F401  (shared combiner)
 except ImportError:                                   # pragma: no cover
     import nfl_projection_edges as E
     import nfl_projection_model as MM
-    from nba_ladder import BOOK_LABEL, REAL_BOOKS_EXCLUDE, ladders  # noqa: F401
+    from nba_ladder import BOOK_LABEL, REAL_BOOKS_EXCLUDE, chance_ladders as ladders  # noqa: F401
 
 LEG_MIN_CHANCE = 0.62
 LEG_MAX_CHANCE = 0.93          # the top bucket ran ~2 points hot
