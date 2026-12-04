@@ -1,8 +1,8 @@
 {
   "season": 2026,
-  "as_of_week": 12,
+  "as_of_week": 13,
   "games_total": 17,
-  "generated_at": "2026-12-03T16:29:44.149952+00:00",
+  "generated_at": "2026-12-04T14:03:51.687763+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -127,7 +127,7 @@
     "Aaron Donald": {
       "team": "LA",
       "position": "DE",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -571,7 +571,7 @@
     "Alohi Gilman": {
       "team": "KC",
       "position": "SAF",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -739,7 +739,7 @@
     "Andrew Armstrong": {
       "team": "KC",
       "position": "WR",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -1219,7 +1219,7 @@
     "Ashton Gillotte": {
       "team": "KC",
       "position": "DE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -1879,14 +1879,14 @@
     "Blake Corum": {
       "team": "LA",
       "position": "RB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 731.0,
+      "rushing_yards": 838.0,
       "rushing_tds": 6.0,
-      "receiving_yards": 139.0,
+      "receiving_yards": 142.0,
       "receiving_tds": 1.0,
-      "receptions": 15.0
+      "receptions": 17.0
     },
     "Blake Gillikin": {
       "team": "ARI",
@@ -2023,7 +2023,7 @@
     "Braden Fiske": {
       "team": "LA",
       "position": "DE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2227,7 +2227,7 @@
     "Brandon McManus": {
       "team": "LA",
       "position": "K",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2371,7 +2371,7 @@
     "Brennan Presley": {
       "team": "LA",
       "position": "WR",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2707,7 +2707,7 @@
     "Bryson Eason": {
       "team": "KC",
       "position": "DT",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2875,7 +2875,7 @@
     "CJ Daniels": {
       "team": "LA",
       "position": "WR",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3631,7 +3631,7 @@
     "Chamarri Conner": {
       "team": "KC",
       "position": "DB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4027,7 +4027,7 @@
     "Chris Jones": {
       "team": "KC",
       "position": "DE",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4279,7 +4279,7 @@
     "Christian Roland-Wallace": {
       "team": "KC",
       "position": "CB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4495,14 +4495,14 @@
     "Colby Parkinson": {
       "team": "LA",
       "position": "TE",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 126.0,
+      "receiving_yards": 155.0,
       "receiving_tds": 1.0,
-      "receptions": 22.0
+      "receptions": 26.0
     },
     "Colby Wooden": {
       "team": "NO",
@@ -4759,7 +4759,7 @@
     "Cooper McDonald": {
       "team": "KC",
       "position": "LB",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4927,14 +4927,14 @@
     "Cyrus Allen": {
       "team": "KC",
       "position": "WR",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 169.0,
+      "receiving_yards": 184.0,
       "receiving_tds": 1.0,
-      "receptions": 10.0
+      "receptions": 12.0
     },
     "D'Andre Swift": {
       "team": "CHI",
@@ -7039,7 +7039,7 @@
     "Drue Tranquill": {
       "team": "KC",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7519,7 +7519,7 @@
     "Emmanuel Forbes": {
       "team": "LA",
       "position": "CB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7555,14 +7555,14 @@
     "Emmett Johnson": {
       "team": "KC",
       "position": "RB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 389.0,
+      "rushing_yards": 387.0,
       "rushing_tds": 3.0,
-      "receiving_yards": 369.0,
+      "receiving_yards": 401.0,
       "receiving_tds": 3.0,
-      "receptions": 28.0
+      "receptions": 31.0
     },
     "Ennis Rakestraw Jr.": {
       "team": "DET",
@@ -7735,7 +7735,7 @@
     "Ethan Evans": {
       "team": "LA",
       "position": "P",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7879,7 +7879,7 @@
     "Felix Anudike-Uzomah": {
       "team": "KC",
       "position": "DE",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7975,7 +7975,7 @@
     "Fred Johnson": {
       "team": "KC",
       "position": "OT",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -8191,7 +8191,7 @@
     "George Karlaftis": {
       "team": "KC",
       "position": "DE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -9115,7 +9115,7 @@
     "Jack Cochrane": {
       "team": "KC",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -9535,7 +9535,7 @@
     "Jaden Hicks": {
       "team": "KC",
       "position": "SAF",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -9715,7 +9715,7 @@
     "Jake Briningstool": {
       "team": "KC",
       "position": "TE",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -11443,7 +11443,7 @@
     "Joe Cardona": {
       "team": "LA",
       "position": "LS",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12235,7 +12235,7 @@
     "Josaiah Stewart": {
       "team": "LA",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12331,14 +12331,14 @@
     "Josh Downs": {
       "team": "KC",
       "position": "WR",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 125.0,
+      "receiving_yards": 211.0,
       "receiving_tds": 1.0,
-      "receptions": 9.0
+      "receptions": 17.0
     },
     "Josh Fryar": {
       "team": "ARI",
@@ -12499,7 +12499,7 @@
     "Josh Wallace": {
       "team": "LA",
       "position": "CB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12571,7 +12571,7 @@
     "Joshua Karty": {
       "team": "LA",
       "position": "K",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12856,6 +12856,18 @@
       "receiving_tds": 0.0,
       "receptions": 0.0
     },
+    "Justin Tucker": {
+      "team": "KC",
+      "position": "K",
+      "games_played": 1,
+      "passing_yards": 0.0,
+      "passing_tds": 0.0,
+      "rushing_yards": 0.0,
+      "rushing_tds": 0.0,
+      "receiving_yards": 0.0,
+      "receiving_tds": 0.0,
+      "receptions": 0.0
+    },
     "Justin Walley": {
       "team": "IND",
       "position": "CB",
@@ -13051,7 +13063,7 @@
     "Kahlil Benson": {
       "team": "KC",
       "position": "OT",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13147,7 +13159,7 @@
     "Kam Curl": {
       "team": "LA",
       "position": "SAF",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13207,7 +13219,7 @@
     "Kamren Kinchens": {
       "team": "LA",
       "position": "SAF",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13639,14 +13651,14 @@
     "Kenneth Walker III": {
       "team": "KC",
       "position": "RB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 872.0,
-      "rushing_tds": 7.0,
-      "receiving_yards": 172.0,
+      "rushing_yards": 932.0,
+      "rushing_tds": 8.0,
+      "receiving_yards": 212.0,
       "receiving_tds": 4.0,
-      "receptions": 26.0
+      "receptions": 29.0
     },
     "Kenny Clark": {
       "team": "DAL",
@@ -14011,7 +14023,7 @@
     "Khyiris Tonga": {
       "team": "KC",
       "position": "DT",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 3.0,
@@ -14119,7 +14131,7 @@
     "Kobie Turner": {
       "team": "LA",
       "position": "DE",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -14155,14 +14167,14 @@
     "Konata Mumpfield": {
       "team": "LA",
       "position": "WR",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 312.0,
+      "receiving_yards": 345.0,
       "receiving_tds": 1.0,
-      "receptions": 18.0
+      "receptions": 21.0
     },
     "Kool-Aid McKinstry": {
       "team": "NO",
@@ -14203,7 +14215,7 @@
     "Kristian Fulton": {
       "team": "KC",
       "position": "CB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -14407,14 +14419,14 @@
     "Kyren Williams": {
       "team": "LA",
       "position": "RB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 662.0,
+      "rushing_yards": 676.0,
       "rushing_tds": 7.0,
-      "receiving_yards": 286.0,
+      "receiving_yards": 287.0,
       "receiving_tds": 1.0,
-      "receptions": 42.0
+      "receptions": 43.0
     },
     "L'Jarius Sneed": {
       "team": "KC",
@@ -15691,7 +15703,7 @@
     "Matt Araiza": {
       "team": "KC",
       "position": "P",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 12.0,
@@ -15799,10 +15811,10 @@
     "Matthew Stafford": {
       "team": "LA",
       "position": "QB",
-      "games_played": 11,
-      "passing_yards": 2763.0,
-      "passing_tds": 19.0,
-      "rushing_yards": 17.0,
+      "games_played": 12,
+      "passing_yards": 2889.0,
+      "passing_tds": 20.0,
+      "rushing_yards": 29.0,
       "rushing_tds": 0.0,
       "receiving_yards": 0.0,
       "receiving_tds": 0.0,
@@ -15856,6 +15868,18 @@
       "receiving_tds": 0.0,
       "receptions": 0.0
     },
+    "Max Klare": {
+      "team": "LA",
+      "position": "TE",
+      "games_played": 1,
+      "passing_yards": 0.0,
+      "passing_tds": 0.0,
+      "rushing_yards": 0.0,
+      "rushing_tds": 0.0,
+      "receiving_yards": 16.0,
+      "receiving_tds": 1.0,
+      "receptions": 1.0
+    },
     "Max Melton": {
       "team": "ARI",
       "position": "CB",
@@ -15871,7 +15895,7 @@
     "Maximus Pulley": {
       "team": "LA",
       "position": "SAF",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16483,7 +16507,7 @@
     "Myles Garrett": {
       "team": "LA",
       "position": "LB",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16639,7 +16663,7 @@
     "Nate Landman": {
       "team": "LA",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16771,7 +16795,7 @@
     "Nick Bolton": {
       "team": "KC",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17023,14 +17047,14 @@
     "Noah Gray": {
       "team": "KC",
       "position": "TE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 234.0,
+      "receiving_yards": 255.0,
       "receiving_tds": 1.0,
-      "receptions": 22.0
+      "receptions": 24.0
     },
     "Noah Igbinoghene": {
       "team": "CLE",
@@ -17059,7 +17083,7 @@
     "Nohl Williams": {
       "team": "KC",
       "position": "CB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17203,7 +17227,7 @@
     "Omar Speights": {
       "team": "LA",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17431,10 +17455,10 @@
     "Patrick Mahomes": {
       "team": "KC",
       "position": "QB",
-      "games_played": 11,
-      "passing_yards": 2883.0,
+      "games_played": 12,
+      "passing_yards": 3198.0,
       "passing_tds": 22.0,
-      "rushing_yards": 102.0,
+      "rushing_yards": 128.0,
       "rushing_tds": 1.0,
       "receiving_yards": 0.0,
       "receiving_tds": 0.0,
@@ -17707,7 +17731,7 @@
     "Quentin Lake": {
       "team": "LA",
       "position": "SAF",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17971,14 +17995,14 @@
     "Rashee Rice": {
       "team": "KC",
       "position": "WR",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 446.0,
+      "receiving_yards": 498.0,
       "receiving_tds": 2.0,
-      "receptions": 38.0
+      "receptions": 42.0
     },
     "Rasheed Walker": {
       "team": "CAR",
@@ -20515,14 +20539,14 @@
     "Travis Kelce": {
       "team": "KC",
       "position": "TE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 1.0,
       "rushing_tds": 1.0,
-      "receiving_yards": 657.0,
+      "receiving_yards": 671.0,
       "receiving_tds": 4.0,
-      "receptions": 45.0
+      "receptions": 48.0
     },
     "Travon Walker": {
       "team": "JAX",
@@ -20635,7 +20659,7 @@
     "Trent McDuffie": {
       "team": "LA",
       "position": "CB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21019,14 +21043,14 @@
     "Tutu Atwell": {
       "team": "LA",
       "position": "WR",
-      "games_played": 6,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 130.0,
+      "receiving_yards": 141.0,
       "receiving_tds": 0.0,
-      "receptions": 8.0
+      "receptions": 9.0
     },
     "Ty Hamilton": {
       "team": "LA",
@@ -21223,7 +21247,7 @@
     "Tyler Davis": {
       "team": "LA",
       "position": "DE",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21259,14 +21283,14 @@
     "Tyler Higbee": {
       "team": "LA",
       "position": "TE",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 318.0,
+      "receiving_yards": 351.0,
       "receiving_tds": 2.0,
-      "receptions": 32.0
+      "receptions": 34.0
     },
     "Tyler Huntley": {
       "team": "BAL",
@@ -21751,7 +21775,7 @@
     "Wesley Bailey": {
       "team": "LA",
       "position": "LB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -22027,7 +22051,7 @@
     "Xavier Nwankpa": {
       "team": "KC",
       "position": "SAF",
-      "games_played": 6,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -22051,10 +22075,10 @@
     "Xavier Smith": {
       "team": "LA",
       "position": "WR",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 11.0,
+      "rushing_yards": 14.0,
       "rushing_tds": 0.0,
       "receiving_yards": 44.0,
       "receiving_tds": 1.0,
@@ -22087,14 +22111,14 @@
     "Xavier Worthy": {
       "team": "KC",
       "position": "WR",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 316.0,
+      "receiving_yards": 371.0,
       "receiving_tds": 2.0,
-      "receptions": 35.0
+      "receptions": 38.0
     },
     "Yahya Black": {
       "team": "PIT",
@@ -22469,9 +22493,9 @@
       "losses": 5
     },
     "LA": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 7,
-      "losses": 4
+      "losses": 5
     },
     "SF": {
       "games_played": 11,
@@ -22609,8 +22633,8 @@
       "losses": 7
     },
     "KC": {
-      "games_played": 11,
-      "wins": 8,
+      "games_played": 12,
+      "wins": 9,
       "losses": 3
     },
     "DEN": {
