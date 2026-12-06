@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 13,
   "games_total": 17,
-  "generated_at": "2026-12-05T21:51:46.412405+00:00",
+  "generated_at": "2026-12-06T21:48:13.491592+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -22498,8 +22498,8 @@
       "losses": 5
     },
     "SF": {
-      "games_played": 11,
-      "wins": 10,
+      "games_played": 12,
+      "wins": 11,
       "losses": 1
     },
     "CAR": {
@@ -22508,29 +22508,29 @@
       "losses": 5
     },
     "CHI": {
-      "games_played": 11,
-      "wins": 9,
+      "games_played": 12,
+      "wins": 10,
       "losses": 2
     },
     "CIN": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 8,
-      "losses": 3
+      "losses": 4
     },
     "TB": {
-      "games_played": 11,
-      "wins": 3,
+      "games_played": 12,
+      "wins": 4,
       "losses": 8
     },
     "DET": {
-      "games_played": 11,
-      "wins": 8,
+      "games_played": 12,
+      "wins": 9,
       "losses": 3
     },
     "NO": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 3,
-      "losses": 8
+      "losses": 9
     },
     "HOU": {
       "games_played": 11,
@@ -22553,13 +22553,13 @@
       "losses": 8
     },
     "JAX": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 8,
-      "losses": 3
+      "losses": 4
     },
     "CLE": {
-      "games_played": 11,
-      "wins": 6,
+      "games_played": 12,
+      "wins": 7,
       "losses": 5
     },
     "PIT": {
@@ -22568,13 +22568,13 @@
       "losses": 4
     },
     "ATL": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 3,
-      "losses": 8
+      "losses": 9
     },
     "TEN": {
-      "games_played": 11,
-      "wins": 1,
+      "games_played": 12,
+      "wins": 2,
       "losses": 10
     },
     "NYJ": {
@@ -22583,9 +22583,9 @@
       "losses": 8
     },
     "LAC": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 1,
-      "losses": 10
+      "losses": 11
     },
     "ARI": {
       "games_played": 12,
@@ -22608,8 +22608,8 @@
       "losses": 3
     },
     "GB": {
-      "games_played": 11,
-      "wins": 6,
+      "games_played": 12,
+      "wins": 7,
       "losses": 5
     },
     "PHI": {
@@ -22618,14 +22618,14 @@
       "losses": 7
     },
     "WAS": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 5,
-      "losses": 5
+      "losses": 6
     },
     "NYG": {
-      "games_played": 11,
+      "games_played": 12,
       "wins": 7,
-      "losses": 3
+      "losses": 4
     },
     "DAL": {
       "games_played": 12,
