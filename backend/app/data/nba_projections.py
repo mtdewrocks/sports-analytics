@@ -213,12 +213,34 @@ def _ladder_recent() -> Dict[tuple, list]:
         return {}
 
 
+@ttl_cache(1800)
+def _ladder_record() -> Dict[str, Any]:
+    """nba_ladder_record.json from the data release (written by log_ladders.py)."""
+    try:
+        return json.loads(_fetch_bytes(f"{settings.NBA_BASE_URL}/nba_ladder_record.json"))
+    except Exception as e:                            # noqa: BLE001 -- no record yet: the replay figure is shown
+        print(f"ladder record unavailable: {e}")
+        return {}
+
+
+def _top_legs_record(variant: str, rules: str) -> Optional[Dict[str, Any]]:
+    """How the top-10 legs have done: the live log once it has enough graded
+    legs for this method, otherwise the replay of the method."""
+    from app import nba_ladder as LD
+    live = ((_ladder_record().get("top_legs") or {}).get(rules) or {}).get(variant)
+    if live and live.get("legs", 0) >= LD.TOP_LEGS_MIN_LIVE:
+        return {**live, "source": "live"}
+    return LD.TOP_LEGS_REPLAY.get(variant) if rules == LD.RULES_VERSION else None
+
+
 @ttl_cache(300)
-def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict[str, Any]:
+def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False, rules: Optional[str] = None) -> Dict[str, Any]:
     """Heavy-favorite alt-line Overs with cushion over the line and a strong
     last 10, and 3-5 leg ladders at +100 to +250 (nba_ladder.py), at
     tonight's default minutes and current lines."""
     from app import nba_ladder as LD
+    rules = rules if rules in LD.RULESETS else LD.RULES_VERSION
+    rs = LD.RULESETS[rules]
     proj = get_projections()
     if not proj.get("games"):
         return {"date": proj.get("date"), "legs": [], "ladders": []}
@@ -236,15 +258,20 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict
         props = pd.DataFrame()
     _cached_boosters()
     legs = LD.legs(proj, props, _models.get("calibration"), spreads, (book or "").lower() or None, only_book,
-                   recent=_ladder_recent())
+                   recent=_ladder_recent(), rules=rules)
     return {"date": proj.get("date"), "lines_as_of": proj.get("lines_as_of"),
-            "rules": {"min_price": LD.LEG_MIN_PRICE, "max_price": LD.LEG_MAX_PRICE,
-                      "min_line": min(LD.MIN_LINE.values()),
+            "rules": {"version": rules, "rank": rs["rank"], "starter_rate": rs["starter_rate"],
+                      "min_pts_avg": rs.get("min_pts_avg"),
+                      "min_price": LD.LEG_MIN_PRICE, "max_price": LD.LEG_MAX_PRICE,
+                      "min_line": min(rs["min_line"].values()),
+                      "min_lines": {LD.E.LABELS[m]: v for m, v in rs["min_line"].items()},
                       "cushion": {LD.E.LABELS[m]: {"min": a, "min_pct": p} for m, (a, p) in LD.CUSHION.items()},
                       "points_shots": list(LD.POINTS_SHOTS), "l10_min_rate": LD.L10_MIN_RATE, "l10_games": LD.L10_GAMES, "l10_min_games": LD.L10_MIN_GAMES,
                       "min_legs": LD.MIN_LEGS, "max_legs": LD.MAX_LEGS,
                       "blowout_spread": LD.BLOWOUT_SPREAD, "min_minutes": LD.MIN_MINUTES},
-            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}
+            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs, rules=rules),
+            "top_legs": legs[:LD.TOP_LEGS],
+            "top_legs_record": _top_legs_record("fanduel" if only_book else "any", rules)}
 
 
 # ---------------------------------------------------------------------------

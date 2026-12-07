@@ -29,8 +29,16 @@ rung, as before) is still worked out, for display only.
 Ladders: legs may come from the same game, even all from one game (Dec 6
 2026: a 2-game Saturday, every leg hit) -- one leg per player, at least two
 teams,
-combined price +100 to +250, ranked by their weakest leg's cushion %, then
+combined price +100 to +250, ranked by their weakest leg's cushion, then
 the product of the legs' L10 rates.
+
+Dec 7 2026 method (RULES_VERSION, see RULESETS): on top of the above, legs
+need a starter (8 of his last 10 games) averaging 10+ points over his last
+10, points lines 8+ and PRA 13+, and
+cushion is measured in standard deviations (cushion / sqrt(line)) instead of
+% -- the % ranking pushed tiny bench-player lines to the top. The previous
+method (PREV_RULES) and candidate tweaks (TRACK_RULES) are logged alongside
+for comparison.
 """
 from __future__ import annotations
 
@@ -58,7 +66,7 @@ CUSHION = {
 }
 # Lowest line a leg can use (Dec 1 2026: "2+ assists" legs sank every losing
 # Nov 30 ladder). 3.5 = "4+".
-MIN_LINE = {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5}
+MIN_LINE = {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5}   # 2026-12-06 rules; see RULESETS
 # Points legs: shot volume (Dec 5 2026). Players taking 6-10 shots a game
 # don't create their own looks -- a few lost minutes or a quiet night and
 # the leg is gone (Dec 2-3 losers: LaRavia 6.3 shots/g, Sarr 7.9, Okoro 7.4
@@ -75,8 +83,48 @@ MIN_MINUTES = 20.0
 BLOWOUT_SPREAD = 10.0
 # Tag on every logged ladder so results can be split by method. Bump it when
 # the leg or ladder rules change. "2026-12-06": cushion + last-10 legs, 8-16
-# shots for points, no threes, same-game legs allowed.
-RULES_VERSION = "2026-12-06"
+# shots for points, no threes, same-game legs allowed, ranked by cushion %.
+# "2026-12-07" (Shawn, Dec 6): same, plus starters only (8 of his last 10),
+# points lines 8+ and PRA 13+, and ranked by cushion in standard deviations
+# (cushion / sqrt(line)) -- cushion % rewarded tiny lines (6.5 projected vs
+# "5+ points" = 44%) and filled ladders with bench players. Walk-forward
+# replay Nov 10 - Dec 5, every input pregame: top ladder 13-6 (+8.6 units)
+# vs 7-12 (-5.0); best challenge streak 5 vs 2. Chosen on Nov 10-26; on the
+# unseen Nov 27 - Dec 5 both went 4-3, so the edge isn't proven yet.
+RULES_VERSION = "2026-12-07"
+PREV_RULES = "2026-12-06"      # still logged alongside, for comparison
+# Logged alongside too, never shown on the site: candidate tweaks proving
+# themselves on live games before they replace the current method.
+# "2026-12-07+line10": the current method plus points lines 10+ (best in
+# the replay -- top ladder 14-5, all ladders 34-22 -- but chosen on the same
+# weeks, and no better on the unseen Nov 27 - Dec 5 stretch).
+TRACK_RULES = ("2026-12-07+line10",)
+# Every leg (any market) also needs a player averaging MIN_PTS_AVG+ points over
+# his last 10 this season (Shawn, Dec 7: weed out low-volume players; the
+# starters rule already removes most of them -- replay 13-6 either way, all
+# ladders 33-23 vs 32-24).
+RULESETS = {
+    "2026-12-06": {"min_line": {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5},
+                   "starter_rate": None, "min_pts_avg": None, "rank": "cushion_pct"},
+    "2026-12-07": {"min_line": {"points": 7.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 12.5},
+                   "starter_rate": 0.8, "min_pts_avg": 10.0, "rank": "cushion_z"},
+    "2026-12-07+line10": {"min_line": {"points": 9.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 12.5},
+                          "starter_rate": 0.8, "min_pts_avg": 10.0, "rank": "cushion_z"},
+}
+STARTER_KEY = "_starter"
+# "Top 10 legs" on the ladder page (Shawn, Dec 7): the night's best-ranked
+# legs, so people can build their own ladder. Until the live log has
+# TOP_LEGS_MIN_LIVE graded legs the page shows this walk-forward replay of the
+# 2026-12-07 method (pregame inputs only). Ranks 1-3 hit far more often
+# than ranks 7-10 -- the order matters.
+TOP_LEGS = 10
+TOP_LEGS_MIN_LIVE = 50
+TOP_LEGS_REPLAY = {
+    "any": {"source": "replay", "since": "2026-11-10", "through": "2026-12-05", "legs": 188, "hit_pct": 83.5,
+            "implied_pct": 80.0, "by_rank": {"1-3": 91.2, "4-6": 86.0, "7-10": 75.7}},
+    "fanduel": {"source": "replay", "since": "2026-11-10", "through": "2026-12-05", "legs": 185, "hit_pct": 81.6,
+                "implied_pct": 80.2, "by_rank": {"1-3": 89.7, "4-6": 84.2, "7-10": 72.9}},
+}
 MIN_LEGS, MAX_LEGS = 3, 5      # four -370 legs only pay ~+86
 MIN_GAMES = 1                  # Shawn, Dec 6: a ladder can come from one game
 MIN_DECIMAL = 2.0              # +100
@@ -160,7 +208,8 @@ def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]
     if history is None or history.empty:
         return {}
     h = history.rename(columns={"player": "PLAYER", "game_date": "GAME DATE", "played": "Played", "season": "Season",
-                                "pts": "PTS", "reb": "REB", "ast": "AST", "3pm": "3PM", "min": "MIN", "fga": "FGA"})
+                                "pts": "PTS", "reb": "REB", "ast": "AST", "3pm": "3PM", "min": "MIN", "fga": "FGA",
+                                "starter": "STARTER"})
     if "Season" in h.columns:
         h = h[pd.to_numeric(h["Season"], errors="coerce") == pd.to_numeric(h["Season"], errors="coerce").max()]
     if "Played" in h.columns:
@@ -176,7 +225,32 @@ def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]
                 out[(k, m)] = g[list(parts)].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).tolist()
         if "FGA" in g.columns:
             out[(k, SHOTS_KEY)] = pd.to_numeric(g["FGA"], errors="coerce").fillna(0).tolist()
+        if "STARTER" in g.columns:
+            out[(k, STARTER_KEY)] = [1.0 if str(x).strip().lower() in ("1", "1.0", "true", "yes", "y") else 0.0
+                                     for x in g["STARTER"]]
     return out
+
+
+def starter_ok(starts: Optional[list], rate: Optional[float]) -> bool:
+    """Started at least `rate` of his last L10_GAMES this season (None = no rule)."""
+    if rate is None:
+        return True
+    v = (starts or [])[-L10_GAMES:]
+    return len(v) >= L10_MIN_GAMES and float(np.mean(v)) >= rate
+
+
+def pts_avg_ok(pts: Optional[list], min_avg: Optional[float]) -> bool:
+    """Averages min_avg+ points over his last L10_GAMES this season (None = no rule)."""
+    if min_avg is None:
+        return True
+    v = [x for x in (pts or [])[-L10_GAMES:] if x is not None]
+    return len(v) >= L10_MIN_GAMES and float(np.mean(v)) >= min_avg
+
+
+def cushion_z(cushion: float, line: float) -> float:
+    """Cushion in rough standard deviations: counts stats spread about like
+    sqrt(the line), so 4 points of room on a 20-point line is less than on 8."""
+    return cushion / np.sqrt(line) if line > 0 else 0.0
 
 
 def shots_ok(market: str, shots: Optional[list]) -> bool:
@@ -212,18 +286,22 @@ def price_ok(price: float) -> bool:
 
 
 def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Optional[Dict[str, float]] = None,
-         prefer_book: Optional[str] = None, only_book: bool = False, recent: Optional[Dict[tuple, list]] = None) -> List[dict]:
+         prefer_book: Optional[str] = None, only_book: bool = False, recent: Optional[Dict[tuple, list]] = None,
+         rules: str = RULES_VERSION) -> List[dict]:
     """Qualifying alt-line Overs for tonight (rules in the module docstring),
     best price per line -- or the preferred book's when it's within 5 cents
     and still in the price band. only_book: that book's lines only (Shawn
-    places ladders on FanDuel). recent: recent_lines(history)."""
+    places ladders on FanDuel). recent: recent_lines(history). rules: a
+    RULESETS key (default the current method)."""
+    rs = RULESETS[rules]
+    rank_key = rs["rank"]
     ov = alt_overs(props)
     if only_book and prefer_book and not ov.empty:
         ov = ov[ov["bookmakers"].str.lower() == prefer_book]
     if ov.empty:
         return []
     ov = ov[ov["base"].isin(CUSHION) & ov["Over Price"].between(LEG_MIN_PRICE, LEG_MAX_PRICE)]
-    ov = ov[ov["Line"] >= ov["base"].map(MIN_LINE).fillna(0)]
+    ov = ov[ov["Line"] >= ov["base"].map(rs["min_line"]).fillna(0)]
     spreads, recent = spreads or {}, recent or {}
     mains = E.main_lines(props, REAL_BOOKS_EXCLUDE)
     out = []
@@ -238,7 +316,8 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                     continue
                 key = E.match_key(p["player"])
                 g = by_key.get(key)
-                if g is None:
+                if (g is None or not starter_ok(recent.get((key, STARTER_KEY)), rs["starter_rate"])
+                        or not pts_avg_ok(recent.get((key, "points")), rs.get("min_pts_avg"))):
                     continue
                 g = _same_game(g, game.get("start_utc"))       # his line for THIS game, not his next one
                 if g.empty:
@@ -275,6 +354,7 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                         "market": m, "label": E.LABELS[m], "line": line, "threshold": int(np.floor(line)) + 1,
                         "projection": round(float(pv), 1), "minutes": p.get("minutes"),
                         "cushion": round(float(pv) - line, 1), "cushion_pct": round((float(pv) - line) / line, 3),
+                        "cushion_z": round(float(cushion_z(float(pv) - line, line)), 3), "rules": rules,
                         "l10_hits": int(hits), "l10_games": int(n), "l10_rate": round(hits / n, 3),
                         "price": int(price), "book": BOOK_LABEL.get(str(best["bookmakers"]).lower(), best["bookmakers"]),
                         "link": best.get("Over Link") if isinstance(best.get("Over Link"), str) else None,
@@ -287,12 +367,12 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
     # per player-market at most 2 rungs: the deepest cushion and the best price
     keep = []
     for _, g in df.groupby(["player", "market"]):
-        deep = g.sort_values(["cushion_pct", "l10_rate", "price"], ascending=[False, False, True]).iloc[0]
+        deep = g.sort_values([rank_key, "l10_rate", "price"], ascending=[False, False, True]).iloc[0]
         keep.append(deep)
-        priced = g.sort_values(["price", "cushion_pct"], ascending=[False, False]).iloc[0]
+        priced = g.sort_values(["price", rank_key], ascending=[False, False]).iloc[0]
         if priced["line"] != deep["line"]:
             keep.append(priced)
-    ranked = pd.DataFrame(keep).sort_values(["cushion_pct", "l10_rate", "price"], ascending=[False, False, True])
+    ranked = pd.DataFrame(keep).sort_values([rank_key, "l10_rate", "price"], ascending=[False, False, True])
     return [{k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()} for r in ranked.to_dict("records")]
 
 
@@ -309,10 +389,12 @@ def _same_game_legs(combo) -> int:
     return sum(1 for g in ids if ids.count(g) > 1)
 
 
-def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
+def ladders(all_legs: List[dict], n: int = 3, rules: str = RULES_VERSION) -> List[dict]:
     """Up to n 3-5 leg ladders at +100 to +250, ranked by their weakest leg's
-    cushion %, then the product of the legs' L10 rates. all_legs comes
+    cushion (in standard deviations under the current rules, % under
+    2026-12-06), then the product of the legs' L10 rates. all_legs comes
     ranked from legs()."""
+    rank_key = RULESETS[rules]["rank"]
     pool = all_legs[:POOL]
     found = []
     for size in range(MIN_LEGS, MAX_LEGS + 1):
@@ -329,8 +411,11 @@ def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
                           "ev": None if chance is None else round(chance * dec - 1, 3),
                           "same_game": _same_game_legs(combo),
                           "min_cushion_pct": round(min(c["cushion_pct"] for c in combo), 3),
+                          "min_cushion_z": round(min(c.get("cushion_z", 0.0) for c in combo), 3),
+                          "rules": rules,
                           "l10_product": round(float(np.prod([c["l10_rate"] for c in combo])), 3)})
-    found.sort(key=lambda x: (-x["min_cushion_pct"], -x["l10_product"], len(x["legs"])))
+    weakest = "min_cushion_z" if rank_key == "cushion_z" else "min_cushion_pct"
+    found.sort(key=lambda x: (-x[weakest], -x["l10_product"], len(x["legs"])))
     picked, used = [], set()
     for f in found:                                    # different ladders, not one leg swapped
         sig = {(c["player"], c["market"]) for c in f["legs"]}

@@ -31,6 +31,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 
@@ -64,26 +66,38 @@ def snapshot(sport: str) -> pd.DataFrame:
         from app.data import nfl_projections as D
     rows, stamp = [], datetime.now(timezone.utc).isoformat(timespec="seconds")
     fn = getattr(D.get_ladder, "__wrapped__", D.get_ladder)     # skip the 5-minute cache
-    rules = None
+    runs = [(v, o, None) for v, o in VARIANTS]
     if sport == "nba":
         from app import nba_ladder as _LD
-        rules = getattr(_LD, "RULES_VERSION", None)
-    for variant, only in VARIANTS:
-        summary = {"row_type": "summary", "sport": sport, "variant": variant, "logged_at": stamp,
+        # the current method, plus the previous one on the same lines for comparison
+        # the current method, the previous one and any candidates, on the same lines
+        methods = [_LD.RULES_VERSION, getattr(_LD, "PREV_RULES", None), *getattr(_LD, "TRACK_RULES", ())]
+        runs = [(v, o, r) for r in dict.fromkeys(m for m in methods if m) for v, o in VARIANTS]
+    for variant, only, rules in runs:
+        summary = {"row_type": "summary", "sport": sport, "variant": variant, "rules": rules, "logged_at": stamp,
                    "legs_passed": 0, "ladders_found": 0, "ladders_logged": 0, "error": None}
         try:
-            r = fn("fanduel", only)
+            r = fn("fanduel", only, rules) if rules else fn("fanduel", only)
         except Exception as e:                        # noqa: BLE001 -- log the failure, try the other variant
             summary["error"] = f"{type(e).__name__}: {e}"[:300]
             rows.append(summary)
             continue
         key = r.get("date") if sport == "nba" else f"{r.get('season')}-W{r.get('week')}"
         summary.update(slate=str(key), legs_passed=len(r.get("legs", [])), ladders_found=len(r.get("ladders", [])))
+        for i, l in enumerate(r.get("top_legs") or [], 1):           # the page's "Top 10 legs", graded on their own
+            if pd.isna(pd.to_datetime(l.get("start_utc"), utc=True, errors="coerce")):
+                continue
+            rows.append({"row_type": "top_leg", "sport": sport, "slate": str(key), "variant": variant, "rules": rules,
+                         "leg_rank": i, "player": l["player"], "team": l["team"], "game": l["game"],
+                         "start_utc": l.get("start_utc"), "market": l["market"], "label": l["label"], "line": l["line"],
+                         "price": l["price"], "book": l["book"], "book_chance": l.get("book_chance"),
+                         "cushion": l.get("cushion"), "cushion_z": l.get("cushion_z"), "l10_rate": l.get("l10_rate"),
+                         "logged_at": stamp})
         for rank, lad in enumerate(r.get("ladders", []), 1):
             starts = pd.to_datetime([l.get("start_utc") for l in lad["legs"]], utc=True, errors="coerce")
             if starts.isna().all() or (starts.min() <= _now()):
                 continue
-            lid = f"{sport}|{key}|{variant}|{rank}|{stamp}"
+            lid = f"{sport}|{key}|{variant}|{rank}|{stamp}" + (f"|{rules}" if rules else "")
             summary["ladders_logged"] += 1
             for l in lad["legs"]:
                 games = l.get("l10_games")
@@ -91,6 +105,7 @@ def snapshot(sport: str) -> pd.DataFrame:
                              "rules": rules, "ladder_same_game": lad.get("same_game"),
                              "ladder_id": lid, "ladder_price": lad["price"], "ladder_decimal": lad["decimal"],
                              "ladder_chance": lad.get("chance"), "ladder_min_cushion_pct": lad.get("min_cushion_pct"),
+                             "ladder_min_cushion_z": lad.get("min_cushion_z"), "cushion_z": l.get("cushion_z"),
                              "player": l["player"], "team": l["team"], "game": l["game"], "start_utc": l.get("start_utc"),
                              "market": l["market"], "label": l["label"], "line": l["line"], "price": l["price"],
                              "book": l["book"], "chance": l.get("chance"), "projection": l.get("projection"),
@@ -98,7 +113,7 @@ def snapshot(sport: str) -> pd.DataFrame:
                              "l10_rate": l.get("l10_rate"), "l10_hits": l.get("l10_hits"), "l10_games": games,
                              "minutes": l.get("minutes"), "first_start": starts.min().isoformat(), "logged_at": stamp})
         rows.append(summary)
-        print(f"{sport} {variant}: {summary['legs_passed']} legs, {summary['ladders_found']} ladders, "
+        print(f"{sport} {variant} [{rules}]: {summary['legs_passed']} legs, {summary['ladders_found']} ladders, "
               f"{summary['ladders_logged']} logged (pregame)")
     return pd.DataFrame(rows)
 
@@ -126,7 +141,8 @@ def shown(log: pd.DataFrame) -> pd.DataFrame:
         return log
     lad = log.drop_duplicates("ladder_id")
     lad = lad[pd.to_datetime(lad["logged_at"], utc=True) < pd.to_datetime(lad["first_start"], utc=True)]
-    keep = lad.sort_values("logged_at").groupby(["slate", "variant", "rank"]).tail(1)["ladder_id"]
+    lad = lad.assign(_r=lad["rules"].fillna("") if "rules" in lad.columns else "")
+    keep = lad.sort_values("logged_at").groupby(["slate", "variant", "rank", "_r"]).tail(1)["ladder_id"]
     return log[log["ladder_id"].isin(set(keep))]
 
 
@@ -222,7 +238,46 @@ def grade(sport: str, log: pd.DataFrame) -> dict:
             "new_method": _new_method(G, summ),
             # Shawn's ladder challenge: the day's #1 ladder, rolled day to day
             "challenge": {v: challenge(G, v) for v in sorted(G["variant"].unique())},
+            # every method side by side (the previous one keeps logging for comparison)
+            "by_rules": {r: {"all": summ(x), "top_ladder": summ(x[x["rank"] == 1]),
+                             "challenge": {v: challenge(G, v, r) for v in sorted(x["variant"].unique())}}
+                         for r, x in G.dropna(subset=["rules"]).groupby("rules")} if "rules" in G.columns else {},
             "ladders_list": G.sort_values("slate").to_dict("records")[-40:]}
+
+
+def top_legs_record(log: pd.DataFrame, res: Optional[dict] = None) -> dict:
+    """The ladder page's "Top 10 legs", graded one by one: for each slate,
+    variant, method and rank, the last version logged before that leg's game
+    started. A push or a player who didn't play doesn't count. Units: 1 risked
+    per leg at its price."""
+    if log.empty or "row_type" not in log.columns:
+        return {}
+    t = log[log["row_type"] == "top_leg"].copy()
+    if t.empty:
+        return {}
+    t = t[pd.to_datetime(t["logged_at"], utc=True) < pd.to_datetime(t["start_utc"], utc=True)]
+    t["_r"] = t["rules"].fillna("")
+    t = t.sort_values("logged_at").groupby(["slate", "variant", "_r", "leg_rank"]).tail(1)
+    res = res if res is not None else nba_results(t)
+    out = []
+    for l in t.to_dict("records"):
+        d = str(pd.Timestamp(l["start_utc"]).tz_convert("America/New_York").date())
+        v = res.get((NE.match_key(l["player"]), d, l["market"]))
+        if v is None or v == l["line"]:
+            continue
+        won = v > l["line"]
+        out.append({**l, "won": won, "units": (NE.american_to_decimal(l["price"]) - 1) if won else -1.0})
+    if not out:
+        return {}
+    o = pd.DataFrame(out)
+    o["band"] = pd.cut(o["leg_rank"], [0, 3, 6, 10], labels=["1-3", "4-6", "7-10"]).astype(str)
+
+    def summ(x):
+        return {"legs": int(len(x)), "won": int(x["won"].sum()), "hit_pct": round(100 * float(x["won"].mean()), 1),
+                "implied_pct": round(100 * float(pd.to_numeric(x["book_chance"], errors="coerce").mean()), 1),
+                "units": round(float(x["units"].sum()), 2), "since": str(x["slate"].min()), "through": str(x["slate"].max()),
+                "by_rank": {b: round(100 * float(y["won"].mean()), 1) for b, y in x.groupby("band")}}
+    return {r: {v: summ(y) for v, y in x.groupby("variant")} for r, x in o.groupby("_r") if r}
 
 
 def _by_leg(sport: str, s: pd.DataFrame, res: dict, key) -> dict:
@@ -253,8 +308,18 @@ CHALLENGE_START = 100.0          # dollars on day 1
 
 
 def _current_rules(G: pd.DataFrame):
+    """The site's method (nba_ladder.RULES_VERSION) once it has graded
+    ladders -- not a tracking-only candidate -- else the latest tag."""
     r = G["rules"].dropna() if "rules" in G.columns else pd.Series(dtype=object)
-    return r.max() if len(r) else None
+    if not len(r):
+        return None
+    try:
+        from app import nba_ladder as _LD
+        if _LD.RULES_VERSION in set(r):
+            return _LD.RULES_VERSION
+    except Exception:                                  # noqa: BLE001
+        pass
+    return r.max()
 
 
 def _new_method(G: pd.DataFrame, summ) -> dict:
@@ -265,14 +330,14 @@ def _new_method(G: pd.DataFrame, summ) -> dict:
     return {"rules": v, "since": x["slate"].min(), "all": summ(x), "top_ladder": summ(x[x["rank"] == 1])}
 
 
-def challenge(G: pd.DataFrame, variant: str) -> dict:
+def challenge(G: pd.DataFrame, variant: str, rules: str | None = None) -> dict:
     """Shawn's ladder challenge on the day's #1 ladder (current rules only):
     $100 on day 1; after each win the next day's bet is DOUBLE the last one,
     and anything a ladder pays beyond that (prices above +100) is set aside.
     A loss ends the run -- the day's bet is lost, the set-aside money is kept
     -- and the next day starts over at $100. Days without a ladder don't
     count. Ten wins in a row completes the challenge (that run then restarts)."""
-    v = _current_rules(G)
+    v = rules or _current_rules(G)
     x = G[(G["variant"] == variant) & (G["rank"] == 1)]
     if v is not None:
         x = x[x["rules"] == v]
@@ -322,6 +387,11 @@ def main() -> int:
         except Exception as e:                         # noqa: BLE001
             print(f"{sport}: grading failed: {e}")
             continue
+        if sport == "nba":
+            try:
+                rec["top_legs"] = top_legs_record(log)
+            except Exception as e:                     # noqa: BLE001
+                print(f"{sport}: top legs grading failed: {e}")
         (DATA / sport / f"{sport}_ladder_record.json").write_text(json.dumps(rec, indent=1, default=str))
         print(f"{sport}: record {rec.get('overall')}")
     return 0

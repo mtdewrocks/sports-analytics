@@ -23,21 +23,65 @@ interface Leg {
   chance: number | null; model_chance?: number; market_chance?: number; book_chance: number;
   edge?: number; ev?: number;
   // NBA
-  cushion?: number; cushion_pct?: number; l10_hits?: number; l10_games?: number; l10_rate?: number;
+  cushion?: number; cushion_pct?: number; cushion_z?: number; l10_hits?: number; l10_games?: number; l10_rate?: number;
 }
 interface Ladder {
   legs: Leg[]; price: number; decimal: number; chance: number | null; book_chance: number; ev: number | null;
-  min_cushion_pct?: number; l10_product?: number; same_game?: number;
+  min_cushion_pct?: number; min_cushion_z?: number; l10_product?: number; same_game?: number;
 }
 interface Rules {
   min_chance?: number; min_edge?: number; blowout_spread?: number; min_minutes?: number;
   min_price?: number; max_price?: number; min_line?: number; l10_min_rate?: number; l10_games?: number; l10_min_games?: number;
   min_legs?: number; max_legs?: number;
   cushion?: Record<string, { min: number; min_pct: number }>;
+  version?: string; rank?: string; starter_rate?: number | null; min_pts_avg?: number | null; min_lines?: Record<string, number>;
+}
+interface TopLegsRecord {
+  source: 'live' | 'replay'; since: string; through: string; legs: number; hit_pct: number;
+  implied_pct: number; by_rank?: Record<string, number>;
 }
 interface LadderData {
   date?: string | null; week?: number | null; lines_as_of: string | null;
   rules?: Rules; legs: Leg[]; ladders: Ladder[];
+  top_legs?: Leg[]; top_legs_record?: TopLegsRecord | null;
+}
+
+const shortDate = (d: string) => {
+  const [, m, day] = d.split('-').map(Number);
+  return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${day}`;
+};
+
+function TopLegs({ legs, record }: { legs: Leg[]; record?: TopLegsRecord | null }) {
+  return (
+    <>
+      <h2 style={{ fontSize: 18, margin: '4px 0 6px' }}>Top 10 legs</h2>
+      <div style={{ fontSize: 13, color: theme.textSecondary, marginBottom: 10, lineHeight: 1.5 }}>
+        Tonight's best-ranked legs: mix your own ladder from these.
+        {record && (
+          <>
+            {' '}Top-10 legs have hit <strong style={{ color: theme.dataBlue }}>{record.hit_pct}%</strong> ({record.legs} legs,
+            {' '}{record.source === 'live' ? 'tracked' : 'replay of this method'} {shortDate(record.since)}–{shortDate(record.through)})
+            {' '}vs {record.implied_pct}% their prices implied
+            {record.by_rank && Object.keys(record.by_rank).length > 0 && (
+              <> · by rank: {Object.entries(record.by_rank).map(([b, v]) => `${b}: ${v}%`).join(', ')}</>
+            )}.
+          </>
+        )}
+      </div>
+      <div style={{ ...card, border: `1px solid ${theme.dataBlue}` }}>
+        {legs.map((l, i) => (
+          <div key={`${l.player}-${l.market}-${l.line}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <div style={{ minWidth: 22, paddingTop: 8, fontWeight: 700, color: i < 3 ? theme.accent : theme.textMuted }}>{i + 1}</div>
+            <div style={{ flex: 1 }}><LegLine l={l} /></div>
+            <div style={{ textAlign: 'right', paddingTop: 8, minWidth: 64, fontSize: 13 }}>
+              <div style={{ color: theme.dataBlue }}>{l.l10_hits}/{l.l10_games}</div>
+              <div style={{ fontSize: 11, color: theme.textMuted }}>last 10</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -47,7 +91,11 @@ const card: React.CSSProperties = {
 };
 
 const isCushionLeg = (l: Leg) => l.cushion_pct != null;
-const cushionText = (l: Leg) => `+${l.cushion?.toFixed(1)} / ${pct(l.cushion_pct ?? 0)}`;
+const cushionText = (l: Leg) => (l.cushion_z != null
+  ? `+${l.cushion?.toFixed(1)} / ${l.cushion_z.toFixed(2)} SD`
+  : `+${l.cushion?.toFixed(1)} / ${pct(l.cushion_pct ?? 0)}`);
+// cushion in rough standard deviations (cushion / sqrt(line)) -- how the current NBA method ranks
+const sdText = (z: number) => `${z.toFixed(2)} SD`;
 
 function LegLine({ l }: { l: Leg }) {
   const body = (
@@ -159,7 +207,9 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <strong style={{ fontSize: 20, color: theme.dataBlue }}>{odds(lad.price)}</strong>
                   <span style={{ fontSize: 13, color: theme.textSecondary }}>
-                    {lad.min_cushion_pct != null
+                    {lad.min_cushion_z != null && data.rules?.rank === 'cushion_z'
+                      ? `${lad.legs.length} legs · weakest cushion ${sdText(lad.min_cushion_z)}`
+                      : lad.min_cushion_pct != null
                       ? `${lad.legs.length} legs · weakest cushion ${pct(lad.min_cushion_pct)}`
                       : `hits ${pct(lad.chance ?? 0)} by our numbers · price implies ${pct(lad.book_chance)}`}
                   </span>
@@ -178,15 +228,26 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
             Prices move — check the slip before placing. Projections, not guarantees.
           </div>
 
+          {sport === 'nba' && (data.top_legs?.length ?? 0) > 0 && (
+            <TopLegs legs={data.top_legs ?? []} record={data.top_legs_record} />
+          )}
+
           <h2 style={{ fontSize: 18, margin: '4px 0 6px' }}>Best alt lines</h2>
           <div style={{ fontSize: 13, color: theme.textSecondary, marginBottom: 10, lineHeight: 1.5 }}>
             {sport === 'nba' && data.rules?.cushion ? (
               <>
-                Every qualifying rung (points, rebounds, assists and PRA only, {Math.ceil(data.rules.min_line ?? 3.5)}+ or higher): priced {data.rules.min_price} to {data.rules.max_price}; our projection above the line by
+                Every qualifying rung (points, rebounds, assists and PRA only, {data.rules.min_lines
+                  ? Object.entries(data.rules.min_lines).map(([m, v]) => `${m === 'PRA' ? 'PRA' : m.toLowerCase()} ${Math.ceil(v)}+`).join(', ')
+                  : `${Math.ceil(data.rules.min_line ?? 3.5)}+ or higher`}): priced {data.rules.min_price} to {data.rules.max_price};
+                {data.rules.starter_rate ? ` a starter in ${pct(data.rules.starter_rate)}+ of his last ${data.rules.l10_games ?? 10} games;` : ''}
+                {data.rules.min_pts_avg ? ` averaging ${data.rules.min_pts_avg}+ points over his last ${data.rules.l10_games ?? 10};` : ''} our projection above the line by
                 at least {Object.entries(data.rules.cushion).map(([m, c]) => `${c.min} and ${pct(c.min_pct)} (${m === 'PRA' ? 'PRA' : m.toLowerCase()})`).join(', ')};
                 cleared that line in {pct(data.rules.l10_min_rate ?? 0.8)}+ of his last {data.rules.l10_games ?? 10} games
                 ({data.rules.l10_min_games ?? 6}+ played this season); {data.rules.min_minutes ?? 20}+ projected minutes; and not on
-                a {data.rules.blowout_spread ?? 10}+ point favorite (blowout risk). Sorted by cushion %.
+                a {data.rules.blowout_spread ?? 10}+ point favorite (blowout risk).
+                {data.rules.rank === 'cushion_z'
+                  ? ' Sorted by cushion in standard deviations (cushion ÷ √line), so 4 points of room on a 20-point line counts for less than on an 8-point line; ladders rank by their weakest leg.'
+                  : ' Sorted by cushion %.'}
               </>
             ) : (
               <>
@@ -213,7 +274,9 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
                 <div style={{ textAlign: 'right', paddingTop: 8, minWidth: 64, fontSize: 13 }}>
                   {isCushionLeg(l) ? (
                     <>
-                      <div style={{ color: theme.dataBlue }}>+{pct(l.cushion_pct ?? 0)}</div>
+                      <div style={{ color: theme.dataBlue }}>
+                        {l.cushion_z != null && data.rules?.rank === 'cushion_z' ? `+${sdText(l.cushion_z)}` : `+${pct(l.cushion_pct ?? 0)}`}
+                      </div>
                       <div style={{ fontSize: 11, color: theme.textMuted }}>cushion</div>
                     </>
                   ) : (

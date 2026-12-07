@@ -370,11 +370,15 @@ def _alt(name, line, price, book="fanduel", market="points_alternate"):
             "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"}
 
 
-def _recent(names, vals, market="points", shots=12):
+def _recent(names, vals, market="points", shots=12, starts=1.0, pts=20):
     import nba_ladder as LD
     out = {(LD.E.match_key(n), market): list(vals) for n in names}
+    if market != "points" and pts is not None:           # his scoring (the 10-point-average rule)
+        out.update({(LD.E.match_key(n), "points"): [pts] * len(vals) for n in names})
     if shots is not None:
         out.update({(LD.E.match_key(n), LD.SHOTS_KEY): [shots] * len(vals) for n in names})
+    if starts is not None:
+        out.update({(LD.E.match_key(n), LD.STARTER_KEY): [starts] * len(vals) for n in names})
     return out
 
 
@@ -587,3 +591,123 @@ def test_ladder_challenge_completes_at_ten():
     assert c["completed"] == 1 and c["days"][9]["bet"] == 100 * 2 ** 9      # day 10 bet $51,200
     assert c["net_finished_runs"] == 100 * 2 ** 10 - 100                    # cashed out $102,400 on a $100 start
     assert c["current_streak"] == 1                                          # day 11 starts a new run
+
+
+def test_ladder_dec7_starters_only():
+    import nba_ladder as LD
+    g = _ladder_slate(1)
+    props = pd.DataFrame([_alt("p0", 14.5, -300)])
+    ok = [20] * 10
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, starts=1.0))
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, starts=0.0)) == []          # bench player: out
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, starts=None)) == []         # unknown: out
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, starts=0.0), rules=LD.PREV_RULES)   # old method: in
+
+
+def test_ladder_dec7_min_lines():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=12.0)
+    low = pd.DataFrame([_alt("p0", 6.5, -300)])                                         # "7+ points"
+    assert LD.legs(g, low, {}, recent=_recent(["p0"], [12] * 10)) == []
+    assert LD.legs(g, low, {}, recent=_recent(["p0"], [12] * 10), rules=LD.PREV_RULES)
+    assert LD.legs(g, pd.DataFrame([_alt("p0", 7.5, -300)]), {}, recent=_recent(["p0"], [12] * 10))   # 8+: in
+    pra = pd.DataFrame([_alt("p0", 11.5, -300, market="points_rebounds_assists_alternate")])     # "12+ PRA"
+    assert LD.legs(g, pra, {}, recent=_recent(["p0"], [25] * 10, market="points_rebounds_assists")) == []
+
+
+def test_ladder_dec7_ranks_by_cushion_in_sds():
+    import nba_ladder as LD
+    g = _ladder_slate(2)
+    g["games"][1]["teams"][0]["players"][0]["projection"]["PTS"] = 13.0
+    props = pd.DataFrame([_alt("p0", 14.5, -300), _alt("p1", 7.5, -300)])
+    rec = _recent(["p0", "p1"], [25] * 10)
+    new = LD.legs(g, props, {}, recent=rec)                          # p0: +7.5 on 14.5 = 1.97 SD; p1: +5.5 on 7.5 = 2.01 SD
+    old = LD.legs(g, props, {}, recent=rec, rules=LD.PREV_RULES)     # p0: 52%; p1: 73%
+    assert [l["player"] for l in old] == ["p1", "p0"]
+    assert abs(new[0]["cushion_z"] - LD.cushion_z(new[0]["cushion"], new[0]["line"])) < 1e-3
+    assert [l["cushion_z"] for l in new] == sorted([l["cushion_z"] for l in new], reverse=True)
+    assert all(l["rules"] == LD.RULES_VERSION for l in new)
+    # a bigger line with the same % cushion ranks higher in SDs
+    assert LD.cushion_z(6.0, 20.0) > LD.cushion_z(1.5, 5.0)
+
+
+def test_ladder_dec7_ladders_rank_by_weakest_sd():
+    import nba_ladder as LD
+    names = [f"p{i}" for i in range(4)] + [f"q{i}" for i in range(4)]
+    g = _ladder_slate(4)
+    props = pd.DataFrame([_alt(n, 14.5, -300) for n in names])
+    lads = LD.ladders(LD.legs(g, props, {}, recent=_recent(names, [25] * 10)))
+    assert lads and all(l["rules"] == LD.RULES_VERSION and l["min_cushion_z"] > 0 for l in lads)
+
+
+def test_recent_lines_keeps_starts():
+    import nba_ladder as LD
+    h = pd.DataFrame({"player": ["x"] * 3, "game_date": pd.date_range("2026-11-01", periods=3), "season": [2027] * 3,
+                      "played": [1] * 3, "pts": [10, 12, 14], "reb": [1] * 3, "ast": [1] * 3, "fga": [9] * 3,
+                      "starter": [1, 0, 1]})
+    assert LD.recent_lines(h)[(LD.E.match_key("x"), LD.STARTER_KEY)] == [1.0, 0.0, 1.0]
+
+
+def test_ladder_challenge_by_rules():
+    import log_ladders as LL
+    G = pd.DataFrame({"slate": ["2026-12-06", "2026-12-07", "2026-12-07"], "variant": ["any"] * 3, "rank": [1] * 3,
+                      "price": [110, 120, 130], "result": ["win", "loss", "win"], "decimal": [2.1, 2.2, 2.3],
+                      "rules": ["2026-12-06", "2026-12-06", "2026-12-07"]})
+    assert LL.challenge(G, "any")["record"] == "1-0"                   # current (latest) method only
+    assert LL.challenge(G, "any", "2026-12-06")["record"] == "1-1"     # the previous method, tracked alongside
+
+
+def test_top_legs_record_grades_each_leg():
+    import log_ladders as LL
+    E = LL.NE
+    base = {"row_type": "top_leg", "sport": "nba", "slate": "2026-12-07", "variant": "any", "rules": "2026-12-07",
+            "team": "A", "game": "A @ B", "start_utc": "2026-12-08T01:00:00+00:00", "market": "points", "label": "Points",
+            "book": "FanDuel", "book_chance": 0.8, "price": -400}
+    rows = [
+        {**base, "leg_rank": 1, "player": "Win Guy", "line": 9.5, "logged_at": "2026-12-07T20:00:00+00:00"},
+        {**base, "leg_rank": 2, "player": "Loss Guy", "line": 9.5, "logged_at": "2026-12-07T20:00:00+00:00"},
+        {**base, "leg_rank": 3, "player": "DNP Guy", "line": 9.5, "logged_at": "2026-12-07T20:00:00+00:00"},
+        {**base, "leg_rank": 1, "player": "Late Guy", "line": 9.5, "logged_at": "2026-12-08T02:00:00+00:00"},  # after tip: ignored
+    ]
+    res = {(E.match_key("Win Guy"), "2026-12-07", "points"): 12.0, (E.match_key("Loss Guy"), "2026-12-07", "points"): 4.0}
+    r = LL.top_legs_record(pd.DataFrame(rows), res)["2026-12-07"]["any"]
+    assert (r["legs"], r["won"], r["hit_pct"]) == (2, 1, 50.0)
+    assert r["units"] == -0.75 and r["by_rank"] == {"1-3": 50.0}
+
+
+def test_top_legs_replay_shown_until_enough_live():
+    import nba_ladder as LD
+    assert set(LD.TOP_LEGS_REPLAY) == {"any", "fanduel"} and LD.TOP_LEGS == 10
+    assert all(v["source"] == "replay" and v["legs"] > 0 for v in LD.TOP_LEGS_REPLAY.values())
+
+
+def test_ladder_dec7_needs_10_point_scorer():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=12.0)
+    g["games"][0]["teams"][0]["players"][0]["projection"]["REB"] = 7.0
+    reb = pd.DataFrame([_alt("p0", 3.5, -300, market="rebounds_alternate")])
+    rec = _recent(["p0"], [8] * 10, market="rebounds")
+    rec[(LD.E.match_key("p0"), "points")] = [6] * 10                      # 6 points a game: out, any market
+    assert LD.legs(g, reb, {}, recent=rec) == []
+    assert LD.legs(g, reb, {}, recent=rec, rules=LD.PREV_RULES)            # the old method had no such rule
+    rec[(LD.E.match_key("p0"), "points")] = [11] * 10                     # 11 a game: in
+    assert LD.legs(g, reb, {}, recent=rec)
+
+
+def test_ladder_tracking_method_lines_10():
+    import nba_ladder as LD
+    assert LD.TRACK_RULES and all(r in LD.RULESETS for r in LD.TRACK_RULES)
+    g = _ladder_slate(1, pts=16.0)
+    eight = pd.DataFrame([_alt("p0", 8.5, -300)])                           # "9+ points"
+    rec = _recent(["p0"], [15] * 10)
+    assert LD.legs(g, eight, {}, recent=rec)                                 # current: 8+ lines
+    assert LD.legs(g, eight, {}, recent=rec, rules="2026-12-07+line10") == []   # candidate: 10+ only
+
+
+def test_challenge_follows_site_method_not_candidates():
+    import log_ladders as LL
+    import nba_ladder as LD
+    G = pd.DataFrame({"slate": ["2026-12-08"] * 2, "variant": ["any"] * 2, "rank": [1] * 2, "price": [110, 120],
+                      "result": ["loss", "win"], "decimal": [2.1, 2.2], "rules": [LD.RULES_VERSION, LD.TRACK_RULES[0]]})
+    assert LL.challenge(G, "any")["record"] == "0-1"
+    assert LL.challenge(G, "any", LD.TRACK_RULES[0])["record"] == "1-0"
