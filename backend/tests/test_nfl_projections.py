@@ -270,4 +270,4 @@ def test_nfl_ladder_legs_blend_toward_line_and_skip_non_rb_rushing():
     assert legs and all(l["market"] == "reception_yds" for l in legs)        # WR rushing never used
     assert all(abs(l["blended"] - 65.25) < 0.06 for l in legs)                 # halfway toward the 60.5 line
     lads = LD.ladders(legs)
-    assert lads and lads[0]["decimal"] >= 2.0 and len({l["game_id"] for l in lads[0]["legs"]}) == 3
+    assert lads and lads[0]["decimal"] >= 2.0 and len({l["game_id"] for l in lads[0]["legs"]}) >= 2

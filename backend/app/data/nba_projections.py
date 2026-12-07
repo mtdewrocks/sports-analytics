@@ -241,7 +241,7 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict
             "rules": {"min_price": LD.LEG_MIN_PRICE, "max_price": LD.LEG_MAX_PRICE,
                       "min_line": min(LD.MIN_LINE.values()),
                       "cushion": {LD.E.LABELS[m]: {"min": a, "min_pct": p} for m, (a, p) in LD.CUSHION.items()},
-                      "l10_min_rate": LD.L10_MIN_RATE, "l10_games": LD.L10_GAMES, "l10_min_games": LD.L10_MIN_GAMES,
+                      "points_shots": list(LD.POINTS_SHOTS), "l10_min_rate": LD.L10_MIN_RATE, "l10_games": LD.L10_GAMES, "l10_min_games": LD.L10_MIN_GAMES,
                       "min_legs": LD.MIN_LEGS, "max_legs": LD.MAX_LEGS,
                       "blowout_spread": LD.BLOWOUT_SPREAD, "min_minutes": LD.MIN_MINUTES},
             "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}

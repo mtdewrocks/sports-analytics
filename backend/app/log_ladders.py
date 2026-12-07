@@ -64,6 +64,10 @@ def snapshot(sport: str) -> pd.DataFrame:
         from app.data import nfl_projections as D
     rows, stamp = [], datetime.now(timezone.utc).isoformat(timespec="seconds")
     fn = getattr(D.get_ladder, "__wrapped__", D.get_ladder)     # skip the 5-minute cache
+    rules = None
+    if sport == "nba":
+        from app import nba_ladder as _LD
+        rules = getattr(_LD, "RULES_VERSION", None)
     for variant, only in VARIANTS:
         summary = {"row_type": "summary", "sport": sport, "variant": variant, "logged_at": stamp,
                    "legs_passed": 0, "ladders_found": 0, "ladders_logged": 0, "error": None}
@@ -84,6 +88,7 @@ def snapshot(sport: str) -> pd.DataFrame:
             for l in lad["legs"]:
                 games = l.get("l10_games")
                 rows.append({"row_type": "leg", "sport": sport, "slate": str(key), "variant": variant, "rank": rank,
+                             "rules": rules, "ladder_same_game": lad.get("same_game"),
                              "ladder_id": lid, "ladder_price": lad["price"], "ladder_decimal": lad["decimal"],
                              "ladder_chance": lad.get("chance"), "ladder_min_cushion_pct": lad.get("min_cushion_pct"),
                              "player": l["player"], "team": l["team"], "game": l["game"], "start_utc": l.get("start_utc"),
@@ -194,7 +199,9 @@ def grade(sport: str, log: pd.DataFrame) -> dict:
         rows.append({"slate": r0["slate"], "variant": r0["variant"], "rank": int(r0["rank"]), "price": int(r0["ladder_price"]),
                      "chance": pd.to_numeric(r0.get("ladder_chance"), errors="coerce"), "result": result, "units": units,
                      "legs_won": outcomes.count("win"), "legs": len(outcomes),
-                     "rule": "cushion" if pd.notna(r0.get("ladder_min_cushion_pct", np.nan)) else "chance"})
+                     "rule": "cushion" if pd.notna(r0.get("ladder_min_cushion_pct", np.nan)) else "chance",
+                     "rules": r0.get("rules") if isinstance(r0.get("rules"), str) else None,
+                     "decimal": round(dec, 3) if result == "win" else float(r0["ladder_decimal"])})
     G = pd.DataFrame(rows)
     if G.empty:
         return {"sport": sport, "ladders": 0}
@@ -211,6 +218,10 @@ def grade(sport: str, log: pd.DataFrame) -> dict:
             "by_rule": {k: summ(x) for k, x in G.groupby("rule")},      # "cushion" = the Dec 1 2026 NBA rules
             "by_leg_cushion": _by_leg(sport, s, res, key),
             "by_slate": {k: summ(x) for k, x in G.groupby("slate")},
+            # the current method only (rules tag), all ladders and the day's top one
+            "new_method": _new_method(G, summ),
+            # Shawn's ladder challenge: the day's #1 ladder, rolled day to day
+            "challenge": {v: challenge(G, v) for v in sorted(G["variant"].unique())},
             "ladders_list": G.sort_values("slate").to_dict("records")[-40:]}
 
 
@@ -235,6 +246,60 @@ def _by_leg(sport: str, s: pd.DataFrame, res: dict, key) -> dict:
     o["l10_band"] = pd.cut(o["l10_rate"], [0, 0.85, 0.95, 1.01], labels=["8/10", "9/10", "10/10"]).astype(str)
     f = lambda x: {"legs": int(len(x)), "hit_pct": round(100 * float(x["hit"].mean()), 1)}   # noqa: E731
     return {"cushion": {k: f(x) for k, x in o.groupby("cushion_band")}, "l10": {k: f(x) for k, x in o.groupby("l10_band")}}
+
+
+CHALLENGE_DAYS = 10
+CHALLENGE_START = 100.0          # dollars on day 1
+
+
+def _current_rules(G: pd.DataFrame):
+    r = G["rules"].dropna() if "rules" in G.columns else pd.Series(dtype=object)
+    return r.max() if len(r) else None
+
+
+def _new_method(G: pd.DataFrame, summ) -> dict:
+    v = _current_rules(G)
+    if v is None:
+        return {}
+    x = G[G["rules"] == v]
+    return {"rules": v, "since": x["slate"].min(), "all": summ(x), "top_ladder": summ(x[x["rank"] == 1])}
+
+
+def challenge(G: pd.DataFrame, variant: str) -> dict:
+    """Shawn's ladder challenge on the day's #1 ladder (current rules only):
+    $100 on day 1; after each win the next day's bet is DOUBLE the last one,
+    and anything a ladder pays beyond that (prices above +100) is set aside.
+    A loss ends the run -- the day's bet is lost, the set-aside money is kept
+    -- and the next day starts over at $100. Days without a ladder don't
+    count. Ten wins in a row completes the challenge (that run then restarts)."""
+    v = _current_rules(G)
+    x = G[(G["variant"] == variant) & (G["rank"] == 1)]
+    if v is not None:
+        x = x[x["rules"] == v]
+    x = x.sort_values("slate")
+    streak, best, done, stake, banked, net, days = 0, 0, 0, CHALLENGE_START, 0.0, 0.0, []
+    for r in x.itertuples():
+        bet = stake
+        if r.result == "win":
+            streak += 1
+            payout = bet * float(r.decimal)
+            nxt = 2 * bet
+            banked += max(0.0, payout - nxt)              # paid more than double: keep the extra
+            stake = nxt
+            if streak == CHALLENGE_DAYS:
+                done += 1
+                net += payout + banked - CHALLENGE_START  # cash out the whole run
+                streak, stake, banked = 0, CHALLENGE_START, 0.0
+        else:
+            net += banked - CHALLENGE_START               # run over: lost the $100 we started with, kept the extra
+            streak, stake, banked = 0, CHALLENGE_START, 0.0
+        best = max(best, streak if r.result == "win" else best)
+        days.append({"slate": r.slate, "price": int(r.price), "result": r.result, "bet": round(bet, 2),
+                     "streak": streak, "next_bet": round(stake, 2), "set_aside": round(banked, 2)})
+    return {"rules": v, "days": days, "current_day": streak + 1, "current_streak": streak, "best_streak": best,
+            "completed": done, "target": CHALLENGE_DAYS, "next_bet": round(stake, 2), "set_aside_now": round(banked, 2),
+            "net_finished_runs": round(net, 2),
+            "record": f"{sum(d['result'] == 'win' for d in days)}-{sum(d['result'] == 'loss' for d in days)}"}
 
 
 def main() -> int:

@@ -514,7 +514,7 @@ def slate_minutes_inputs(history: pd.DataFrame, slate: pd.DataFrame) -> pd.DataF
         m = g["MIN"].astype(float)
         bl = g["blow"].values
         ewc, l3c = _close_minutes(m.values, bl)
-        rows.append({"PLAYER": p, "ew_close": ewc, "l3_close": l3c,
+        rows.append({"PLAYER": p, "ew_close": ewc, "l3_close": l3c, **shot_rates(g),
                      "blow5": float(np.nanmean(bl[-5:])) if np.isfinite(bl[-5:]).any() else np.nan,
                      "last_blow": float(bl[-1]),
                      "ew": float(m.ewm(halflife=EW_HALFLIFE).mean().iloc[-1]),
@@ -539,6 +539,55 @@ def slate_minutes_inputs(history: pd.DataFrame, slate: pd.DataFrame) -> pd.DataF
     return s.drop(columns=["last_game"])
 
 
+# ---------------------------------------------------------------------------
+# Role changes (Dec 2 2026). The minutes model leans on long weighted
+# averages, so a player whose role just grew lags behind: Bones Hyland played
+# 28/24/22 after LaMelo Ball went out and was projected for 21.4. When his
+# last 3 games average ROLE_GAP+ minutes above the model, move him ROLE_PULL
+# of the way there -- before the team trim, so it only comes out of teammates
+# when a team runs over TEAM_LIST_CAP. Raises only: pulling players DOWN
+# toward a short last 3 made misses worse.
+# Backtest Nov 10 - Dec 1 2026, 2,320 player-games: minutes bias -0.89 ->
+# -0.28, typical miss 4.69 -> 4.54; the 666 raised players -2.46 -> -0.28
+# (miss 5.28 -> 4.73). Halfway beat 25% and 75%.
+# ---------------------------------------------------------------------------
+ROLE_GAP = 2.0
+ROLE_PULL = 0.5
+
+
+def role_change_minutes(pred: pd.Series, d: pd.DataFrame) -> pd.Series:
+    if "l3" not in d.columns:
+        return pred
+    l3 = pd.to_numeric(d["l3"], errors="coerce")
+    gap = l3 - pred
+    ok = (gap >= ROLE_GAP) & (pred > 0)
+    if "ngames" in d.columns:
+        ok &= pd.to_numeric(d["ngames"], errors="coerce").fillna(0) >= 3
+    if "out" in d.columns:
+        ok &= ~d["out"].fillna(False).astype(bool)
+    return pred.where(~ok, pred + ROLE_PULL * gap).clip(upper=MAX_MIN)
+
+
+# Back-to-backs (Dec 2 2026). The minutes model learned "players play less on
+# the second night", and this season it's too strong: second-night players
+# came in 1.8 minutes short (Nov 10 - Dec 1). Stars often sit the second
+# night and role players soak up the minutes. Every projected player on a team
+# playing its second night in two days gets B2B_BUMP more.
+# Backtest (with the role fix): minutes bias -0.26 -> -0.07, miss 4.54 ->
+# 4.52; second nights -1.23 -> -0.23 (miss 5.28 -> 5.19). +0.5 and +1.5 were
+# worse. Not tested yet: a "likely rest" rule for habitual resters (Embiid 6
+# of 6 second nights) -- too few cases so far.
+B2B_BUMP = 1.0
+
+
+def b2b_minutes(pred: pd.Series, d: pd.DataFrame) -> pd.Series:
+    if "rest" not in d.columns or "TEAM" not in d.columns:
+        return pred
+    night2 = (pd.to_numeric(d["rest"], errors="coerce") == 1)
+    team_b2b = night2.groupby(d["TEAM"]).transform("max").fillna(False).astype(bool)
+    return pred.where(~(team_b2b & (pred > 0)), (pred + B2B_BUMP).clip(upper=MAX_MIN))
+
+
 def model_minutes(slate: pd.DataFrame, booster) -> pd.Series:
     """Default minutes from the minutes model: Out -> 0, then anything over
     TEAM_LIST_CAP a team taken off fringe players first (trim_to_team_minutes)."""
@@ -550,6 +599,8 @@ def model_minutes(slate: pd.DataFrame, booster) -> pd.Series:
     if "played_last" in X.columns:
         X["played_last"] = d["played_last"].astype(int)
     pred = pd.Series(np.clip(booster.predict(X), 0, MAX_MIN), index=d.index)
+    pred = role_change_minutes(pred, d)
+    pred = b2b_minutes(pred, d)
     pred[d["out"].values] = 0.0
     return trim_to_team_minutes(pred, d).round(1)
 
@@ -660,10 +711,57 @@ def predict_stats(models: dict, slate: pd.DataFrame, minutes: pd.Series, adjust=
         out[stat] = np.clip(p * s["MIN"].values if per_min else p, 0, None)
     out.loc[s["MIN"].values <= 0, list(models)] = 0.0
     out = _redistribute_usage(out, s)
+    if "PTS" in out.columns:
+        out["PTS"] = shot_check(out["PTS"].values, s)
     if "3PM" in out.columns:
         cap = three_cap(s)
         out["3PM"] = np.where(np.isfinite(cap), np.minimum(out["3PM"].values, cap), out["3PM"].values)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Shot check (Dec 2 2026). Points as minutes x his own shots per minute
+# (half last 5 games, half last 20) x his points per shot (last 20, free
+# throws included). When that's SHOT_CHECK_GAP+ above the model, the model has
+# missed how much he shoots -- use it instead. Raises only. Bones Hyland, Dec 2:
+# model 10.3 points at 21.4 min (0.48/min) vs 10-13 shots a game; the check
+# says 14.1.
+# Backtest Nov 10 - Dec 1 2026: where it fires (250 player-games) points bias
+# -2.29 -> -0.18, miss 4.49 -> 4.28; the picks it removes went 8-16 (all
+# unders, -37%).
+# ---------------------------------------------------------------------------
+SHOT_COLUMNS = ["fga_pm5", "fga_pm20", "pts_per_fga20", "shot_games"]
+SHOT_CHECK_GAP = 0.25
+SHOT_MIN_GAMES = 5
+
+
+def shot_rates(g: pd.DataFrame) -> dict:
+    """A player's shooting volume from his game log (oldest first)."""
+    g = g[pd.to_numeric(g["MIN"], errors="coerce") > 0]
+    if "FGA" not in g.columns or len(g) == 0:
+        return {c: np.nan for c in SHOT_COLUMNS}
+    fga, mn, pts = (pd.to_numeric(g[c], errors="coerce").fillna(0) for c in ("FGA", "MIN", "PTS"))
+    def rate(n):
+        m = mn.tail(n).sum()
+        return float(fga.tail(n).sum() / m) if m > 0 else np.nan
+    f20 = fga.tail(20).sum()
+    return {"fga_pm5": rate(5), "fga_pm20": rate(20),
+            "pts_per_fga20": float(pts.tail(20).sum() / f20) if f20 > 0 else np.nan,
+            "shot_games": int(len(g))}
+
+
+def shot_points(s: pd.DataFrame) -> np.ndarray:
+    if not all(c in s.columns for c in SHOT_COLUMNS):
+        return np.full(len(s), np.nan)
+    v = s["MIN"].astype(float) * (0.5 * s["fga_pm5"] + 0.5 * s["fga_pm20"]) * s["pts_per_fga20"]
+    v = v.where(pd.to_numeric(s["shot_games"], errors="coerce").fillna(0) >= SHOT_MIN_GAMES)
+    return v.astype(float).values
+
+
+def shot_check(pts: np.ndarray, s: pd.DataFrame) -> np.ndarray:
+    shot = shot_points(s)
+    fire = np.isfinite(shot) & (s["MIN"].values > 0) & ((shot - pts) / np.maximum(pts, 1.0) > SHOT_CHECK_GAP)
+    return np.where(fire, shot, pts)
 
 
 def three_cap(s: pd.DataFrame) -> np.ndarray:

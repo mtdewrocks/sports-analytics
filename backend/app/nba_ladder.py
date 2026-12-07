@@ -12,6 +12,7 @@ hold:
     not a -1000 leg that adds nothing;
   - main stats only (points, rebounds, assists, PRA -- no threes), line
     MIN_LINE (3.5, i.e. "4+") or higher;
+  - points legs only: he averages POINTS_SHOTS (8-16) shots a game;
   - CUSHION: projection - line beats both an absolute and a % minimum for the
     market (points 4 and 20%, rebounds/assists 2 and 25%, PRA 5 and 15%);
   - he cleared that exact line in L10_MIN_RATE (80%) of his last L10_GAMES
@@ -25,8 +26,9 @@ Example: Austin Reaves projected 22, "15+ points" at -370, 9 of his last 10.
 The blended chance (our outcome range 50/50 with the books' view of the
 rung, as before) is still worked out, for display only.
 
-Ladders: legs from different games (separate-game legs multiply; same-game
-ones need the book's SGP price), one leg per player, at least two teams,
+Ladders: legs may come from the same game, even all from one game (Dec 6
+2026: a 2-game Saturday, every leg hit) -- one leg per player, at least two
+teams,
 combined price +100 to +250, ranked by their weakest leg's cushion %, then
 the product of the legs' L10 rates.
 """
@@ -57,12 +59,26 @@ CUSHION = {
 # Lowest line a leg can use (Dec 1 2026: "2+ assists" legs sank every losing
 # Nov 30 ladder). 3.5 = "4+".
 MIN_LINE = {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5}
+# Points legs: shot volume (Dec 5 2026). Players taking 6-10 shots a game
+# don't create their own looks -- a few lost minutes or a quiet night and
+# the leg is gone (Dec 2-3 losers: LaRavia 6.3 shots/g, Sarr 7.9, Okoro 7.4
+# got 3-5 shots). Stars taking 16+ have alt lines priced too tight for an off
+# night. Qualifying points legs Nov 10 - Dec 4 (792) vs the price's implied
+# chance: 6-8 shots -5.3 pts, 8-10 -3.1, 10-13 +4.6, 13-16 +2.5, 16+ -12.1.
+# Rebounds, assists and PRA legs are unaffected.
+POINTS_SHOTS = (8.0, 16.0)          # Shawn, Dec 5: 8+ (8-16 = 509 legs, about +2 pts vs price)
+SHOTS_KEY = "_fga"
 L10_GAMES = 10
 L10_MIN_GAMES = 6              # games played this season before a hit rate counts
 L10_MIN_RATE = 0.80            # 8 of 10 (or 80% of fewer)
 MIN_MINUTES = 20.0
 BLOWOUT_SPREAD = 10.0
+# Tag on every logged ladder so results can be split by method. Bump it when
+# the leg or ladder rules change. "2026-12-06": cushion + last-10 legs, 8-16
+# shots for points, no threes, same-game legs allowed.
+RULES_VERSION = "2026-12-06"
 MIN_LEGS, MAX_LEGS = 3, 5      # four -370 legs only pay ~+86
+MIN_GAMES = 1                  # Shawn, Dec 6: a ladder can come from one game
 MIN_DECIMAL = 2.0              # +100
 MAX_DECIMAL = 3.5              # +250
 POOL = 25                      # top-ranked legs considered for combinations
@@ -144,7 +160,7 @@ def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]
     if history is None or history.empty:
         return {}
     h = history.rename(columns={"player": "PLAYER", "game_date": "GAME DATE", "played": "Played", "season": "Season",
-                                "pts": "PTS", "reb": "REB", "ast": "AST", "3pm": "3PM", "min": "MIN"})
+                                "pts": "PTS", "reb": "REB", "ast": "AST", "3pm": "3PM", "min": "MIN", "fga": "FGA"})
     if "Season" in h.columns:
         h = h[pd.to_numeric(h["Season"], errors="coerce") == pd.to_numeric(h["Season"], errors="coerce").max()]
     if "Played" in h.columns:
@@ -158,7 +174,21 @@ def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]
         for m, parts in E.MARKETS.items():
             if m in CUSHION and all(c in g.columns for c in parts):
                 out[(k, m)] = g[list(parts)].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).tolist()
+        if "FGA" in g.columns:
+            out[(k, SHOTS_KEY)] = pd.to_numeric(g["FGA"], errors="coerce").fillna(0).tolist()
     return out
+
+
+def shots_ok(market: str, shots: Optional[list]) -> bool:
+    """Points legs only: he must average POINTS_SHOTS shots a game over his
+    last L10_GAMES this season. Other markets always pass."""
+    if market != "points":
+        return True
+    v = [x for x in (shots or [])[-L10_GAMES:] if x is not None]
+    if len(v) < L10_MIN_GAMES:
+        return False
+    lo, hi = POINTS_SHOTS
+    return lo <= float(np.mean(v)) <= hi
 
 
 def cushion_ok(market: str, projection: float, line: float) -> bool:
@@ -219,6 +249,8 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                     pv = sum(proj.get(s, 0) for s in E.MARKETS[m]) if m != "points_rebounds_assists" else proj.get("PRA")
                     if pv is None or not cushion_ok(m, float(pv), line):
                         continue
+                    if not shots_ok(m, recent.get((key, SHOTS_KEY))):
+                        continue
                     hits, n = l10(recent.get((key, m)), line)
                     if not l10_ok(hits, n):
                         continue
@@ -264,6 +296,19 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
     return [{k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in r.items()} for r in ranked.to_dict("records")]
 
 
+def _combo_ok(combo, size: int) -> bool:
+    """One leg per player, 2+ teams; legs may share a game."""
+    return (len({c["player"] for c in combo}) == size and len({c["team"] for c in combo}) >= 2
+            and len({c["game_id"] for c in combo}) >= MIN_GAMES)
+
+
+def _same_game_legs(combo) -> int:
+    """Legs that share a game with another leg -- the book prices those as a
+    same-game parlay, usually below the multiplied price."""
+    ids = [c["game_id"] for c in combo]
+    return sum(1 for g in ids if ids.count(g) > 1)
+
+
 def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
     """Up to n 3-5 leg ladders at +100 to +250, ranked by their weakest leg's
     cushion %, then the product of the legs' L10 rates. all_legs comes
@@ -272,9 +317,7 @@ def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
     found = []
     for size in range(MIN_LEGS, MAX_LEGS + 1):
         for combo in combinations(pool, size):
-            if len({c["game_id"] for c in combo}) < size or len({c["player"] for c in combo}) < size:
-                continue
-            if len({c["team"] for c in combo}) < 2:
+            if not _combo_ok(combo, size):
                 continue
             dec = float(np.prod([E.american_to_decimal(c["price"]) for c in combo]))
             if not (MIN_DECIMAL <= dec <= MAX_DECIMAL):
@@ -284,6 +327,7 @@ def ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
             found.append({"legs": list(combo), "price": _american(dec), "decimal": round(dec, 2),
                           "chance": None if chance is None else round(chance, 3), "book_chance": round(1 / dec, 3),
                           "ev": None if chance is None else round(chance * dec - 1, 3),
+                          "same_game": _same_game_legs(combo),
                           "min_cushion_pct": round(min(c["cushion_pct"] for c in combo), 3),
                           "l10_product": round(float(np.prod([c["l10_rate"] for c in combo])), 3)})
     found.sort(key=lambda x: (-x["min_cushion_pct"], -x["l10_product"], len(x["legs"])))
@@ -310,15 +354,13 @@ def chance_ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
     found = []
     for size in (3, 4):
         for combo in combinations(pool, size):
-            if len({c["game_id"] for c in combo}) < size or len({c["player"] for c in combo}) < size:
-                continue
-            if len({c["team"] for c in combo}) < 2:
+            if not _combo_ok(combo, size):
                 continue
             dec = float(np.prod([E.american_to_decimal(c["price"]) for c in combo]))
             if not (MIN_DECIMAL <= dec <= MAX_DECIMAL):
                 continue
             chance = float(np.prod([c["chance"] for c in combo]))
-            found.append({"legs": list(combo), "price": _american(dec), "decimal": round(dec, 2),
+            found.append({"legs": list(combo), "same_game": _same_game_legs(combo), "price": _american(dec), "decimal": round(dec, 2),
                           "chance": round(chance, 3), "book_chance": round(1 / dec, 3),
                           "ev": round(chance * dec - 1, 3)})
     found.sort(key=lambda x: (-x["chance"], -x["ev"]))

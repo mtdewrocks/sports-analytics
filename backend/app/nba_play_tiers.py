@@ -78,6 +78,37 @@ def stars(ev: float, hrate: Optional[float], books: Optional[int], status: Optio
     return 5 if pts >= 4 else 4 if pts >= 2 else 3
 
 
+# "Best picks" (Dec 2 2026), tracked quietly -- not shown yet. The signals
+# that held up in BOTH halves of Nov 13 - Dec 1 (925 graded picks): overs beat
+# unders, rebound overs lose, and the model's biggest disagreements with the
+# line are mostly the model being wrong. Overs (not rebounds) with the
+# projection 10-30% from the line and expected return under 20% went 112-90,
+# +12.3% (+8.4% / +16.3% by half), about 2.4 picks a game vs 11 today.
+# Picked on the same data that scores it, so judge it on new games (Shawn:
+# re-check around Dec 14).
+BEST_GAP = (0.10, 0.30)
+BEST_MAX_EV = 0.20
+BEST_SKIP_MARKETS = {"rebounds"}
+# Low-history warning (tracked, Dec 2 2026): an over he's cleared in 2 or
+# fewer of his last 10, or a projection 1.5x+ his last-10 average (Anfernee
+# Simons 2.5 assists: 1.2 a game, 3+ twice all season). So far these overs
+# haven't lost (0-2/10: 9-10, +23%), so it's a flag, not a filter.
+LOW_HIST_RATE = 0.2
+LOW_HIST_RATIO = 1.5
+
+
+def pick_signals(side: str, market: str, line: float, projection: float, ev: float,
+                 hrate: Optional[float], vals: Optional[list]) -> dict:
+    gap = abs(projection - line) / max(line, 0.5)
+    avg = float(np.mean(vals)) if vals else None
+    best = (side == "over" and market not in BEST_SKIP_MARKETS
+            and BEST_GAP[0] <= gap <= BEST_GAP[1] and ev < BEST_MAX_EV)
+    low = side == "over" and ((hrate is not None and hrate <= LOW_HIST_RATE)
+                              or (avg is not None and projection >= LOW_HIST_RATIO * max(avg, 0.3)))
+    return {"gap": round(gap, 3), "l10_avg": None if avg is None else round(avg, 2),
+            "best": bool(best), "low_history": bool(low)}
+
+
 def flag_rows(rule: str, today_rows: pd.DataFrame, lines: dict, calibration: dict, alt_for, hist: dict,
               center: bool, edges=None) -> List[dict]:
     """Every flag one rule makes on tonight's lines, with tier signals.
@@ -92,7 +123,8 @@ def flag_rows(rule: str, today_rows: pd.DataFrame, lines: dict, calibration: dic
             for m, e in E.edges_for(r["PLAYER"], r, lines, calibration, alt_for(r)).items():
                 if not e["side"] or e["price"] is None:
                     continue
-                hr = hist_rate(hist.get((E.match_key(r["PLAYER"]), m)), e["line"], e["side"])
+                vals = hist.get((E.match_key(r["PLAYER"]), m))
+                hr = hist_rate(vals, e["line"], e["side"])
                 out.append({
                     "rule": rule, "tracking": m in E.TRACK_ONLY, "PLAYER": r["PLAYER"], "TEAM": r["TEAM"], "GAME DATE": r["GAME DATE"],
                     "start_utc": r.get("start_utc"), "market": m, "side": e["side"], "line": e["line"],
@@ -101,6 +133,7 @@ def flag_rows(rule: str, today_rows: pd.DataFrame, lines: dict, calibration: dic
                     "hist_rate": hr, "books": e.get("books"), "status": r.get("status"),
                     "stars": stars(e["ev"], hr, e.get("books"), r.get("status")),
                     "minutes": r.get("default_min"), "logged_at": r.get("logged_at"),
+                    **pick_signals(e["side"], m, e["line"], e["projection"], e["ev"], hr, vals),
                 })
         return out
     finally:
@@ -195,6 +228,10 @@ def report(graded: pd.DataFrame) -> dict:
         rep = {"overall": _summ(rg)}
         for col in ("side", "ev_band", "price_band", "night") + (("stars",) if "stars" in rg.columns else ()):
             rep[f"by_{col}"] = {str(k): _summ(x) for k, x in rg.groupby(col) if len(x)}
+        for col in ("best", "low_history"):              # tracked from Dec 3 2026; older rows have no value
+            if col in rg.columns and rg[col].notna().any():
+                x = rg[rg[col].notna()]
+                rep[f"by_{col}"] = {str(bool(k)): _summ(y) for k, y in x.groupby(x[col].astype(bool))}
         out[rule] = rep
     return out
 

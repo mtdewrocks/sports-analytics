@@ -370,9 +370,12 @@ def _alt(name, line, price, book="fanduel", market="points_alternate"):
             "Under Price": None, "commence_time": "2026-12-01T00:10:00Z"}
 
 
-def _recent(names, vals, market="points"):
+def _recent(names, vals, market="points", shots=12):
     import nba_ladder as LD
-    return {(LD.E.match_key(n), market): list(vals) for n in names}
+    out = {(LD.E.match_key(n), market): list(vals) for n in names}
+    if shots is not None:
+        out.update({(LD.E.match_key(n), LD.SHOTS_KEY): [shots] * len(vals) for n in names})
+    return out
 
 
 def test_ladder_rejects_toss_up_price_even_with_big_cushion():
@@ -448,8 +451,9 @@ def test_ladder_combinations():
     for x in lads:
         assert LD.MIN_LEGS <= len(x["legs"]) <= LD.MAX_LEGS
         assert 2.0 <= x["decimal"] <= 3.5                         # +100 to +250
-        assert len({l["game_id"] for l in x["legs"]}) == len(x["legs"])
+        assert len({l["player"] for l in x["legs"]}) == len(x["legs"])
         assert len({l["team"] for l in x["legs"]}) >= 2
+        assert x["same_game"] == sum(1 for l in x["legs"] if [m["game_id"] for m in x["legs"]].count(l["game_id"]) > 1)
     # -300 legs: 3 pay +137, 4 pay +216, 5 pay +321 (too long)
     assert {len(x["legs"]) for x in lads} <= {3, 4}
     for a_, b_ in zip(lads, lads[1:]):
@@ -463,3 +467,123 @@ def test_recent_lines_uses_this_season_only():
                       "REB": [1] * 12, "AST": [1] * 12, "3PM": [0] * 12})
     v = LD.recent_lines(h)[(LD.E.match_key("x"), "points")]
     assert v == [20] * 6
+
+
+def test_role_change_minutes_raises_only():
+    import nba_projection_features as F
+    d = pd.DataFrame({"l3": [24.7, 15.0, 30.0, 26.0], "ngames": [20, 20, 2, 20], "out": [False, False, False, True]})
+    pred = pd.Series([21.4, 22.0, 20.0, 20.0])
+    got = F.role_change_minutes(pred, d)
+    assert abs(got[0] - (21.4 + 0.5 * 3.3)) < 1e-9      # Bones: 3.3 above -> halfway
+    assert got[1] == 22.0                                # last 3 BELOW: never lowered
+    assert got[2] == 20.0                                # under 3 games of history
+    assert got[3] == 20.0                                # out
+
+
+def test_shot_check_raises_low_scorers_only():
+    import nba_projection_features as F
+    g = pd.DataFrame({"MIN": [17, 28, 24, 22, 20] * 4, "FGA": [10, 11, 12, 13, 10] * 4, "PTS": [16] * 20})
+    r = F.shot_rates(g)
+    assert r["shot_games"] == 20 and abs(r["fga_pm5"] - 56 / 111) < 1e-9
+    s = pd.DataFrame([{**r, "MIN": 21.4}, {**r, "MIN": 21.4}, {**r, "MIN": 0.0}])
+    shot = F.shot_points(s)[0]
+    out = F.shot_check(np.array([10.3, 13.0, 0.0]), s)
+    assert abs(out[0] - shot) < 1e-9 and shot > 10.3 * 1.25   # model far below his shots: use them
+    assert out[1] == 13.0                                       # within 25%: model kept
+    assert out[2] == 0.0                                        # not playing
+    few = pd.DataFrame([{**r, "shot_games": 3, "MIN": 21.4}])
+    assert F.shot_check(np.array([5.0]), few)[0] == 5.0         # too little history
+
+
+def test_b2b_minutes_bump_whole_team():
+    import nba_projection_features as F
+    d = pd.DataFrame({"TEAM": ["A", "A", "A", "B"], "rest": [1, 3, 1, 2]})
+    pred = pd.Series([30.0, 12.0, 0.0, 30.0])
+    got = F.b2b_minutes(pred, d)
+    assert list(got) == [31.0, 13.0, 0.0, 30.0]      # team A on night 2 (even the guy who sat last night); out stays 0
+
+
+def test_pick_signals_best_and_low_history():
+    import nba_play_tiers as T
+    s = T.pick_signals("over", "assists", 4.5, 5.5, 0.12, 0.5, [4, 5, 4, 5, 6, 3, 4, 5, 4, 5])
+    assert s["best"] and not s["low_history"] and abs(s["gap"] - 1 / 4.5) < 1e-3
+    assert not T.pick_signals("over", "rebounds", 4.5, 5.5, 0.12, 0.5, None)["best"]       # rebound overs out
+    assert not T.pick_signals("under", "assists", 4.5, 3.5, 0.12, 0.5, None)["best"]       # unders out
+    assert not T.pick_signals("over", "points", 10.5, 15.0, 0.12, 0.5, None)["best"]       # 43% gap: too far
+    assert not T.pick_signals("over", "points", 10.5, 12.0, 0.25, 0.5, None)["best"]       # EV 25%: suspect
+    simons = T.pick_signals("over", "assists", 2.5, 2.47, 0.11, 0.1, [2, 0, 2, 2, 1, 0, 1, 3, 0, 1])
+    assert simons["low_history"]
+
+
+def test_ladder_points_legs_need_8_to_16_shots():
+    import nba_ladder as LD
+    g = _ladder_slate(1, pts=22.0)
+    props = pd.DataFrame([_alt("p0", 14.5, -370)])
+    ok = [20] * 10
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, shots=12))          # 12 shots a game: fine
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, shots=8))          # 8 shots: in
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, shots=7)) == []     # 7 shots: out
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, shots=18)) == []    # star, 18 shots: out
+    assert LD.legs(g, props, {}, recent=_recent(["p0"], ok, shots=None)) == []  # unknown volume: out
+    # other markets don't care about shots
+    g["games"][0]["teams"][0]["players"][0]["projection"]["AST"] = 8.0
+    ast = pd.DataFrame([_alt("p0", 3.5, -300, market="assists_alternate")])
+    assert LD.legs(g, ast, {}, recent=_recent(["p0"], [8] * 10, market="assists", shots=4))
+
+
+def test_recent_lines_keeps_shots():
+    import nba_ladder as LD
+    h = pd.DataFrame({"player": ["x"] * 8, "game_date": pd.date_range("2026-11-01", periods=8), "season": [2027] * 8,
+                      "played": [1] * 8, "pts": [12] * 8, "reb": [3] * 8, "ast": [2] * 8, "3pm": [1] * 8, "fga": [11] * 8})
+    r = LD.recent_lines(h)
+    assert r[(LD.E.match_key("x"), LD.SHOTS_KEY)] == [11] * 8
+
+
+
+def test_ladder_same_game_legs_allowed():
+    import nba_ladder as LD
+    one = _ladder_slate(1, pts=22.0)                    # one game, both teams
+    names = ["p0", "q0", "p1"]
+    one["games"][0]["teams"][0]["players"].append({**one["games"][0]["teams"][0]["players"][0], "player": "p1"})
+    props = pd.DataFrame([_alt(n, 14.5, -300) for n in names])
+    lads = LD.ladders(LD.legs(one, props, {}, recent=_recent(names, [20] * 10)))
+    assert lads and all(len({l["game_id"] for l in x["legs"]}) == 1 for x in lads)
+    assert all(x["same_game"] == len(x["legs"]) for x in lads)
+    # still 2+ teams: three players from ONE team never make a ladder
+    solo = _ladder_slate(1, pts=22.0); t = solo["games"][0]["teams"]
+    t[0]["players"] += [{**t[0]["players"][0], "player": "p1"}, {**t[0]["players"][0], "player": "p2"}]; t[1]["players"] = []
+    names2 = ["p0", "p1", "p2"]
+    assert LD.ladders(LD.legs(solo, pd.DataFrame([_alt(n, 14.5, -300) for n in names2]), {}, recent=_recent(names2, [20] * 10))) == []
+
+
+def test_ladder_challenge_doubles_and_resets():
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+    from app import log_ladders as LL
+    G = pd.DataFrame([
+        {"slate": "2026-12-07", "variant": "fanduel", "rank": 1, "rules": "2026-12-06", "result": "win", "decimal": 2.0, "price": 100},
+        {"slate": "2026-12-08", "variant": "fanduel", "rank": 1, "rules": "2026-12-06", "result": "win", "decimal": 2.5, "price": 150},
+        {"slate": "2026-12-09", "variant": "fanduel", "rank": 1, "rules": "2026-12-06", "result": "loss", "decimal": 2.1, "price": 110},
+        {"slate": "2026-12-10", "variant": "fanduel", "rank": 1, "rules": "2026-12-06", "result": "win", "decimal": 2.0, "price": 100},
+        {"slate": "2026-12-10", "variant": "fanduel", "rank": 2, "rules": "2026-12-06", "result": "loss", "decimal": 2.0, "price": 100},
+        {"slate": "2026-12-05", "variant": "fanduel", "rank": 1, "rules": None, "result": "loss", "decimal": 2.0, "price": 100},
+    ])
+    c = LL.challenge(G, "fanduel")
+    d = c["days"]
+    assert [x["bet"] for x in d] == [100, 200, 400, 100]              # doubles after wins, $100 after the loss
+    assert d[1]["set_aside"] == 100.0                                  # $200 at +150 pays $500: $400 rolls, $100 kept
+    assert c["net_finished_runs"] == 0.0                               # lost the $100 start, kept $100
+    assert c["current_streak"] == 1 and c["next_bet"] == 200 and c["best_streak"] == 2
+    assert len(d) == 4                                                 # old-rules day and rank 2 not counted
+
+
+def test_ladder_challenge_completes_at_ten():
+    import sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+    from app import log_ladders as LL
+    G = pd.DataFrame([{"slate": f"2026-12-{i:02d}", "variant": "any", "rank": 1, "rules": "v", "result": "win",
+                       "decimal": 2.0, "price": 100} for i in range(1, 12)])
+    c = LL.challenge(G, "any")
+    assert c["completed"] == 1 and c["days"][9]["bet"] == 100 * 2 ** 9      # day 10 bet $51,200
+    assert c["net_finished_runs"] == 100 * 2 ** 10 - 100                    # cashed out $102,400 on a $100 start
+    assert c["current_streak"] == 1                                          # day 11 starts a new run

@@ -27,7 +27,7 @@ interface Leg {
 }
 interface Ladder {
   legs: Leg[]; price: number; decimal: number; chance: number | null; book_chance: number; ev: number | null;
-  min_cushion_pct?: number; l10_product?: number;
+  min_cushion_pct?: number; l10_product?: number; same_game?: number;
 }
 interface Rules {
   min_chance?: number; min_edge?: number; blowout_spread?: number; min_minutes?: number;
@@ -112,13 +112,13 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
           <>
             Heavy-favorite alt-line Overs where our <Link to="/nba/projections" style={{ color: theme.dataBlue }}>projection</Link> sits
             well above the line and the player has been clearing it lately, built into 3–5 leg ladders paying +100 to +250.
-            Legs come from different games and at least two teams.
+            Legs come from at least two teams and can share a game.
           </>
         ) : (
           <>
             Alt-line Overs that our <Link to="/nfl/projections" style={{ color: theme.dataBlue }}>projections</Link> like
-            more than the price does, built into 3–4 leg ladders paying +100 or better. Legs come from different games
-            and at least two teams. Chances use the projection blended toward the betting line, as on the projections
+            more than the price does, built into 3–4 leg ladders paying +100 or better. Legs come from at least two teams
+            and can share a game. Chances use the projection blended toward the betting line, as on the projections
             page. Books post most alternate ladders late in the week.
           </>
         )}
@@ -145,12 +145,17 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
           <h2 style={{ fontSize: 18, margin: '4px 0 10px' }}>{sport === 'nba' ? "Tonight's ladders" : `Week ${data.week ?? ''} ladders`}</h2>
           {!data.ladders.length && (
             <div style={{ color: theme.textSecondary, marginBottom: 16 }}>
-              No {sport === 'nba' ? '3–5 leg combination lands between +100 and +250' : '3–4 leg combination reaches +100'} from separate games right now.
+              No {sport === 'nba' ? '3–5 leg combination lands between +100 and +250' : '3–4 leg combination reaches +100'} right now.
             </div>
           )}
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
             {data.ladders.map((lad, i) => (
-              <div key={i} style={card}>
+              <div key={i} style={i === 0 ? { ...card, border: `2px solid ${theme.accent}` } : card}>
+                {i === 0 && (
+                  <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: theme.accent, marginBottom: 6 }}>
+                    ★ TODAY'S TOP LADDER
+                  </div>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <strong style={{ fontSize: 20, color: theme.dataBlue }}>{odds(lad.price)}</strong>
                   <span style={{ fontSize: 13, color: theme.textSecondary }}>
@@ -160,11 +165,16 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
                   </span>
                 </div>
                 {lad.legs.map((l) => <LegLine key={`${l.player}-${l.market}-${l.line}`} l={l} />)}
+                {(lad.same_game ?? 0) > 0 && (
+                  <div style={{ fontSize: 12, color: theme.textMuted, marginTop: 8 }}>
+                    {lad.same_game} legs share a game: the book prices those as a same-game parlay, so the payout may be lower than {odds(lad.price)}.
+                  </div>
+                )}
               </div>
             ))}
           </div>
           <div style={{ fontSize: 12, color: theme.textMuted, margin: '2px 0 22px', lineHeight: 1.5 }}>
-            Combined prices assume separate games (legs multiply). Same-game legs need the book's SGP price.
+            Combined prices multiply the legs. When two or more legs share a game, the book prices them as a same-game parlay, which usually pays less: check the slip.
             Prices move — check the slip before placing. Projections, not guarantees.
           </div>
 
