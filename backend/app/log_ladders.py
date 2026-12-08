@@ -92,7 +92,7 @@ def snapshot(sport: str) -> pd.DataFrame:
                          "start_utc": l.get("start_utc"), "market": l["market"], "label": l["label"], "line": l["line"],
                          "price": l["price"], "book": l["book"], "book_chance": l.get("book_chance"),
                          "cushion": l.get("cushion"), "cushion_z": l.get("cushion_z"), "l10_rate": l.get("l10_rate"),
-                         "logged_at": stamp})
+                         "teammate_note": l.get("teammate_note"), "logged_at": stamp})
         for rank, lad in enumerate(r.get("ladders", []), 1):
             starts = pd.to_datetime([l.get("start_utc") for l in lad["legs"]], utc=True, errors="coerce")
             if starts.isna().all() or (starts.min() <= _now()):
@@ -111,7 +111,8 @@ def snapshot(sport: str) -> pd.DataFrame:
                              "book": l["book"], "chance": l.get("chance"), "projection": l.get("projection"),
                              "cushion": l.get("cushion"), "cushion_pct": l.get("cushion_pct"),
                              "l10_rate": l.get("l10_rate"), "l10_hits": l.get("l10_hits"), "l10_games": games,
-                             "minutes": l.get("minutes"), "first_start": starts.min().isoformat(), "logged_at": stamp})
+                             "minutes": l.get("minutes"), "teammate_note": l.get("teammate_note"),
+                             "first_start": starts.min().isoformat(), "logged_at": stamp})
         rows.append(summary)
         print(f"{sport} {variant} [{rules}]: {summary['legs_passed']} legs, {summary['ladders_found']} ladders, "
               f"{summary['ladders_logged']} logged (pregame)")

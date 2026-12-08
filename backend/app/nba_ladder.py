@@ -34,7 +34,8 @@ the product of the legs' L10 rates.
 
 Dec 7 2026 method (RULES_VERSION, see RULESETS): on top of the above, legs
 need a starter (8 of his last 10 games) averaging 10+ points over his last
-10, points lines 8+ and PRA 13+, and
+10, no 15+ ppg teammate returning tonight after playing in 0-1 of his last
+10 (2-3: a warning on the leg), points lines 8+ and PRA 13+, and
 cushion is measured in standard deviations (cushion / sqrt(line)) instead of
 % -- the % ranking pushed tiny bench-player lines to the top. The previous
 method (PREV_RULES) and candidate tweaks (TRACK_RULES) are logged alongside
@@ -103,13 +104,27 @@ TRACK_RULES = ("2026-12-07+line10",)
 # his last 10 this season (Shawn, Dec 7: weed out low-volume players; the
 # starters rule already removes most of them -- replay 13-6 either way, all
 # ladders 33-23 vs 32-24).
+# Returning teammate (Shawn, Dec 7 -- Nembhard 20+ PRA scored 13 the night
+# Haliburton returned): a teammate averaging RETURN_MIN_PPG+ this season (3+
+# games), projected for RETURN_MIN_MINUTES+ tonight and not Out/Doubtful, who
+# played in only a few of this player's last 10 games. That player's recent
+# numbers came in a different role. 2025-26 box scores, starters averaging 10+,
+# the line he'd cleared 8 of his last 10: 0 games together 63.5% (266), 1
+# game 63.1% (431), 2-3 games 67.5% (1,461), no returning teammate 72.2%
+# (18,991). 0-1 together: the leg is skipped ("return_skip"); 2-3: kept with a
+# warning on the leg.
+RETURN_MIN_PPG = 15.0
+RETURN_MIN_MINUTES = 20.0
+RETURN_WARN_TOGETHER = 3
+DATES_KEY = "_dates"
+SEASON_KEY = "_season"
 RULESETS = {
     "2026-12-06": {"min_line": {"points": 3.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 3.5},
-                   "starter_rate": None, "min_pts_avg": None, "rank": "cushion_pct"},
+                   "starter_rate": None, "min_pts_avg": None, "return_skip": None, "rank": "cushion_pct"},
     "2026-12-07": {"min_line": {"points": 7.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 12.5},
-                   "starter_rate": 0.8, "min_pts_avg": 10.0, "rank": "cushion_z"},
+                   "starter_rate": 0.8, "min_pts_avg": 10.0, "return_skip": 1, "rank": "cushion_z"},
     "2026-12-07+line10": {"min_line": {"points": 9.5, "rebounds": 3.5, "assists": 3.5, "points_rebounds_assists": 12.5},
-                          "starter_rate": 0.8, "min_pts_avg": 10.0, "rank": "cushion_z"},
+                          "starter_rate": 0.8, "min_pts_avg": 10.0, "return_skip": 1, "rank": "cushion_z"},
 }
 STARTER_KEY = "_starter"
 # "Top 10 legs" on the ladder page (Shawn, Dec 7): the night's best-ranked
@@ -216,13 +231,20 @@ def recent_lines(history: pd.DataFrame, n: int = L10_GAMES) -> Dict[tuple, list]
         h = h[pd.to_numeric(h["Played"], errors="coerce") == 1]
     elif "MIN" in h.columns:
         h = h[pd.to_numeric(h["MIN"], errors="coerce") > 0]
-    h = h.assign(_d=pd.to_datetime(h["GAME DATE"])).sort_values("_d").groupby("PLAYER").tail(n)
+    h = h.assign(_d=pd.to_datetime(h["GAME DATE"])).sort_values("_d")
     out: Dict[tuple, list] = {}
+    for p, g in h.groupby("PLAYER"):                   # the whole season: who played when, and his scoring
+        pts = pd.to_numeric(g["PTS"], errors="coerce") if "PTS" in g.columns else pd.Series(dtype=float)
+        out[(E.match_key(p), SEASON_KEY)] = {"dates": {str(d.date()) for d in g["_d"]},
+                                             "ppg": float(pts.mean()) if pts.notna().any() else None,
+                                             "games": int(len(g))}
+    h = h.groupby("PLAYER").tail(n)
     for p, g in h.groupby("PLAYER"):
         k = E.match_key(p)
         for m, parts in E.MARKETS.items():
             if m in CUSHION and all(c in g.columns for c in parts):
                 out[(k, m)] = g[list(parts)].apply(pd.to_numeric, errors="coerce").fillna(0).sum(axis=1).tolist()
+        out[(k, DATES_KEY)] = [str(d.date()) for d in g["_d"]]
         if "FGA" in g.columns:
             out[(k, SHOTS_KEY)] = pd.to_numeric(g["FGA"], errors="coerce").fillna(0).tolist()
         if "STARTER" in g.columns:
@@ -237,6 +259,27 @@ def starter_ok(starts: Optional[list], rate: Optional[float]) -> bool:
         return True
     v = (starts or [])[-L10_GAMES:]
     return len(v) >= L10_MIN_GAMES and float(np.mean(v)) >= rate
+
+
+def returning_teammates(key: str, players: list, recent: Dict[tuple, list]) -> List[tuple]:
+    """Teammates tonight who score RETURN_MIN_PPG+ a game, are projected for
+    RETURN_MIN_MINUTES+ and not Out/Doubtful, and played in at most
+    RETURN_WARN_TOGETHER of this player's last L10_GAMES: [(name, games together)]."""
+    mine = (recent.get((key, DATES_KEY)) or [])[-L10_GAMES:]
+    if len(mine) < L10_MIN_GAMES:
+        return []
+    out = []
+    for t in players:
+        tk = E.match_key(t["player"])
+        if tk == key or t.get("status") in ("Out", "Doubtful") or (t.get("minutes") or 0) < RETURN_MIN_MINUTES:
+            continue
+        season = recent.get((tk, SEASON_KEY)) or {}
+        if (season.get("games") or 0) < 3 or (season.get("ppg") or 0) < RETURN_MIN_PPG:
+            continue
+        together = len(set(mine) & season.get("dates", set()))
+        if together <= RETURN_WARN_TOGETHER:
+            out.append((t["player"], together))
+    return out
 
 
 def pts_avg_ok(pts: Optional[list], min_avg: Optional[float]) -> bool:
@@ -319,6 +362,10 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                 if (g is None or not starter_ok(recent.get((key, STARTER_KEY)), rs["starter_rate"])
                         or not pts_avg_ok(recent.get((key, "points")), rs.get("min_pts_avg"))):
                     continue
+                back = returning_teammates(key, t["players"], recent) if rs.get("return_skip") is not None else []
+                if any(n <= rs["return_skip"] for _, n in back):
+                    continue                                    # a key teammate is back: his last 10 was a different role
+                note = "; ".join(f"{nm} back: played together {n} of his last {L10_GAMES}" for nm, n in back) or None
                 g = _same_game(g, game.get("start_utc"))       # his line for THIS game, not his next one
                 if g.empty:
                     continue
@@ -355,6 +402,7 @@ def legs(projections: dict, props: pd.DataFrame, calibration: dict, spreads: Opt
                         "projection": round(float(pv), 1), "minutes": p.get("minutes"),
                         "cushion": round(float(pv) - line, 1), "cushion_pct": round((float(pv) - line) / line, 3),
                         "cushion_z": round(float(cushion_z(float(pv) - line, line)), 3), "rules": rules,
+                        "teammate_note": note,
                         "l10_hits": int(hits), "l10_games": int(n), "l10_rate": round(hits / n, 3),
                         "price": int(price), "book": BOOK_LABEL.get(str(best["bookmakers"]).lower(), best["bookmakers"]),
                         "link": best.get("Over Link") if isinstance(best.get("Over Link"), str) else None,

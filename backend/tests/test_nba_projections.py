@@ -711,3 +711,48 @@ def test_challenge_follows_site_method_not_candidates():
                       "result": ["loss", "win"], "decimal": [2.1, 2.2], "rules": [LD.RULES_VERSION, LD.TRACK_RULES[0]]})
     assert LL.challenge(G, "any")["record"] == "0-1"
     assert LL.challenge(G, "any", LD.TRACK_RULES[0])["record"] == "1-0"
+
+
+def _with_mate(mate_minutes=27.5, status=None):
+    g = _ladder_slate(1)
+    g["games"][0]["teams"][0]["players"].append({"player": "Star", "status": status, "minutes": mate_minutes,
+                                                  "projection": {"PTS": 20.0, "REB": 4.0, "AST": 6.0, "3PM": 2.0, "PRA": 30.0}})
+    return g
+
+
+def _dated(rec, name, dates):
+    import nba_ladder as LD
+    rec[(LD.E.match_key(name), LD.DATES_KEY)] = list(dates)
+    return rec
+
+
+def test_ladder_skips_leg_when_key_teammate_returns():
+    import nba_ladder as LD
+    days = [f"2026-11-{d:02d}" for d in range(10, 20)]
+    props = pd.DataFrame([_alt("p0", 14.5, -300)])
+
+    def rec(together, ppg=21.0, games=5):
+        r = _dated(_recent(["p0"], [20] * 10), "p0", days)
+        r[(LD.E.match_key("Star"), LD.SEASON_KEY)] = {"dates": set(days[:together]) | {"2026-10-25"}, "ppg": ppg, "games": games}
+        return r
+
+    assert LD.legs(_with_mate(), props, {}, recent=rec(0)) == []            # back after missing all 10: skipped
+    assert LD.legs(_with_mate(), props, {}, recent=rec(1)) == []            # 1 of 10 (Nembhard / Haliburton): skipped
+    warned = LD.legs(_with_mate(), props, {}, recent=rec(3))                # 3 of 10: kept, with a warning
+    assert warned and "Star back: played together 3 of his last 10" in warned[0]["teammate_note"]
+    ok = LD.legs(_with_mate(), props, {}, recent=rec(8))                    # they've been playing together
+    assert ok and ok[0]["teammate_note"] is None
+    assert LD.legs(_with_mate(), props, {}, recent=rec(0, ppg=9.0))         # a role player coming back doesn't count
+    assert LD.legs(_with_mate(status="Out"), props, {}, recent=rec(0))      # still out: no effect
+    assert LD.legs(_with_mate(mate_minutes=12), props, {}, recent=rec(0))   # on a minutes limit: no effect
+    assert LD.legs(_with_mate(), props, {}, recent=rec(0), rules=LD.PREV_RULES)   # the old method had no such rule
+
+
+def test_recent_lines_keeps_dates_and_season():
+    import nba_ladder as LD
+    h = pd.DataFrame({"player": ["x"] * 12, "game_date": pd.date_range("2026-11-01", periods=12), "season": [2027] * 12,
+                      "played": [1] * 12, "pts": [10] * 6 + [20] * 6, "reb": [1] * 12, "ast": [1] * 12})
+    r = LD.recent_lines(h)
+    k = LD.E.match_key("x")
+    assert r[(k, LD.DATES_KEY)][0] == "2026-11-03" and len(r[(k, LD.DATES_KEY)]) == 10
+    assert r[(k, LD.SEASON_KEY)]["games"] == 12 and r[(k, LD.SEASON_KEY)]["ppg"] == 15.0

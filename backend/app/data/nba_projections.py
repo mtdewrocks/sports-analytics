@@ -262,6 +262,8 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False, rules: 
     return {"date": proj.get("date"), "lines_as_of": proj.get("lines_as_of"),
             "rules": {"version": rules, "rank": rs["rank"], "starter_rate": rs["starter_rate"],
                       "min_pts_avg": rs.get("min_pts_avg"),
+                      "return_skip": rs.get("return_skip"), "return_min_ppg": LD.RETURN_MIN_PPG,
+                      "return_warn": LD.RETURN_WARN_TOGETHER,
                       "min_price": LD.LEG_MIN_PRICE, "max_price": LD.LEG_MAX_PRICE,
                       "min_line": min(rs["min_line"].values()),
                       "min_lines": {LD.E.LABELS[m]: v for m, v in rs["min_line"].items()},

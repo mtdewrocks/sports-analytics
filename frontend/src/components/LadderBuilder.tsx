@@ -23,7 +23,7 @@ interface Leg {
   chance: number | null; model_chance?: number; market_chance?: number; book_chance: number;
   edge?: number; ev?: number;
   // NBA
-  cushion?: number; cushion_pct?: number; cushion_z?: number; l10_hits?: number; l10_games?: number; l10_rate?: number;
+  cushion?: number; cushion_pct?: number; cushion_z?: number; teammate_note?: string | null; l10_hits?: number; l10_games?: number; l10_rate?: number;
 }
 interface Ladder {
   legs: Leg[]; price: number; decimal: number; chance: number | null; book_chance: number; ev: number | null;
@@ -34,7 +34,8 @@ interface Rules {
   min_price?: number; max_price?: number; min_line?: number; l10_min_rate?: number; l10_games?: number; l10_min_games?: number;
   min_legs?: number; max_legs?: number;
   cushion?: Record<string, { min: number; min_pct: number }>;
-  version?: string; rank?: string; starter_rate?: number | null; min_pts_avg?: number | null; min_lines?: Record<string, number>;
+  version?: string; rank?: string; starter_rate?: number | null; min_pts_avg?: number | null;
+  return_skip?: number | null; return_min_ppg?: number; return_warn?: number; min_lines?: Record<string, number>;
 }
 interface TopLegsRecord {
   source: 'live' | 'replay'; since: string; through: string; legs: number; hit_pct: number;
@@ -112,6 +113,9 @@ function LegLine({ l }: { l: Leg }) {
           <>
             Line {l.line} · projects {l.projection} (cushion {cushionText(l)}) · L10 {l.l10_hits}/{l.l10_games}
             {l.minutes ? ` · ${l.minutes} min` : ''} · {l.game}
+            {l.teammate_note && (
+              <div style={{ color: theme.warningText, marginTop: 2 }}>⚠ {l.teammate_note} — his recent numbers came in a different role</div>
+            )}
           </>
         ) : (
           <>
@@ -240,7 +244,10 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
                   ? Object.entries(data.rules.min_lines).map(([m, v]) => `${m === 'PRA' ? 'PRA' : m.toLowerCase()} ${Math.ceil(v)}+`).join(', ')
                   : `${Math.ceil(data.rules.min_line ?? 3.5)}+ or higher`}): priced {data.rules.min_price} to {data.rules.max_price};
                 {data.rules.starter_rate ? ` a starter in ${pct(data.rules.starter_rate)}+ of his last ${data.rules.l10_games ?? 10} games;` : ''}
-                {data.rules.min_pts_avg ? ` averaging ${data.rules.min_pts_avg}+ points over his last ${data.rules.l10_games ?? 10};` : ''} our projection above the line by
+                {data.rules.min_pts_avg ? ` averaging ${data.rules.min_pts_avg}+ points over his last ${data.rules.l10_games ?? 10};` : ''}
+                {data.rules.return_skip != null
+                  ? ` no ${data.rules.return_min_ppg ?? 15}+ ppg teammate back tonight after playing in ${data.rules.return_skip === 1 ? '0–1' : `0–${data.rules.return_skip}`} of his last ${data.rules.l10_games ?? 10} (${data.rules.return_skip + 1}–${data.rules.return_warn ?? 3} shows a ⚠ warning);`
+                  : ''} our projection above the line by
                 at least {Object.entries(data.rules.cushion).map(([m, c]) => `${c.min} and ${pct(c.min_pct)} (${m === 'PRA' ? 'PRA' : m.toLowerCase()})`).join(', ')};
                 cleared that line in {pct(data.rules.l10_min_rate ?? 0.8)}+ of his last {data.rules.l10_games ?? 10} games
                 ({data.rules.l10_min_games ?? 6}+ played this season); {data.rules.min_minutes ?? 20}+ projected minutes; and not on
