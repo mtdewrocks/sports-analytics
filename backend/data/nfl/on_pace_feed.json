@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 13,
   "games_total": 17,
-  "generated_at": "2026-12-08T03:28:53.494092+00:00",
+  "generated_at": "2026-12-08T17:04:23.048947+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -67,14 +67,14 @@
     "AJ Barner": {
       "team": "SEA",
       "position": "TE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 8.0,
-      "rushing_tds": 2.0,
-      "receiving_yards": 245.0,
+      "rushing_yards": 10.0,
+      "rushing_tds": 4.0,
+      "receiving_yards": 279.0,
       "receiving_tds": 1.0,
-      "receptions": 30.0
+      "receptions": 31.0
     },
     "AJ Cole": {
       "team": "LV",
@@ -2107,7 +2107,7 @@
     "Brady Russell": {
       "team": "SEA",
       "position": "RB",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2179,7 +2179,7 @@
     "Brandon Aubrey": {
       "team": "DAL",
       "position": "K",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2263,7 +2263,7 @@
     "Brandon Pili": {
       "team": "SEA",
       "position": "DT",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2455,14 +2455,14 @@
     "Brevyn Spann-Ford": {
       "team": "DAL",
       "position": "TE",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 0.0,
+      "rushing_yards": 1.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 176.0,
+      "receiving_yards": 201.0,
       "receiving_tds": 1.0,
-      "receptions": 19.0
+      "receptions": 21.0
     },
     "Brian Asamoah II": {
       "team": "ATL",
@@ -2623,7 +2623,7 @@
     "Bryan Anger": {
       "team": "DAL",
       "position": "P",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2803,7 +2803,7 @@
     "Byron Murphy II": {
       "team": "SEA",
       "position": "DT",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3043,7 +3043,7 @@
     "Caleb Downs": {
       "team": "DAL",
       "position": "SAF",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3271,7 +3271,7 @@
     "Camden Brown": {
       "team": "DAL",
       "position": "WR",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3607,14 +3607,14 @@
     "CeeDee Lamb": {
       "team": "DAL",
       "position": "WR",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": -6.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 1242.0,
-      "receiving_tds": 9.0,
-      "receptions": 95.0
+      "receiving_yards": 1341.0,
+      "receiving_tds": 10.0,
+      "receptions": 100.0
     },
     "Cesar Ruiz": {
       "team": "NO",
@@ -3727,7 +3727,7 @@
     "Charles Cross": {
       "team": "SEA",
       "position": "OT",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3919,7 +3919,7 @@
     "Chazz Surratt": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4423,7 +4423,7 @@
     "Cobie Durant": {
       "team": "DAL",
       "position": "CB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4735,7 +4735,7 @@
     "Connor O'Toole": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 6,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4747,7 +4747,7 @@
     "Cooper Beebe": {
       "team": "DAL",
       "position": "C",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4771,14 +4771,14 @@
     "Cooper Kupp": {
       "team": "SEA",
       "position": "WR",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 310.0,
+      "receiving_yards": 322.0,
       "receiving_tds": 4.0,
-      "receptions": 27.0
+      "receptions": 28.0
     },
     "Cooper McDonald": {
       "team": "KC",
@@ -5203,10 +5203,10 @@
     "Dak Prescott": {
       "team": "DAL",
       "position": "QB",
-      "games_played": 12,
-      "passing_yards": 3340.0,
-      "passing_tds": 27.0,
-      "rushing_yards": 137.0,
+      "games_played": 13,
+      "passing_yards": 3533.0,
+      "passing_tds": 28.0,
+      "rushing_yards": 158.0,
       "rushing_tds": 3.0,
       "receiving_yards": 0.0,
       "receiving_tds": 0.0,
@@ -5503,7 +5503,7 @@
     "Dante Fowler Jr.": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6055,7 +6055,7 @@
     "DeMarcus Lawrence": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6079,7 +6079,7 @@
     "DeMarvion Overshown": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 6,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6199,7 +6199,7 @@
     "Dee Winters": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6667,7 +6667,7 @@
     "Devon Witherspoon": {
       "team": "SEA",
       "position": "CB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6847,7 +6847,7 @@
     "Donovan Ezeiruaku": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6979,7 +6979,7 @@
     "Drake Thomas": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7339,7 +7339,7 @@
     "Elijah Garcia": {
       "team": "DAL",
       "position": "DE",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7495,14 +7495,14 @@
     "Emanuel Wilson": {
       "team": "SEA",
       "position": "RB",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 403.0,
+      "rushing_yards": 490.0,
       "rushing_tds": 3.0,
-      "receiving_yards": 65.0,
+      "receiving_yards": 80.0,
       "receiving_tds": 1.0,
-      "receptions": 6.0
+      "receptions": 7.0
     },
     "Emari Demercado": {
       "team": "HOU",
@@ -7747,7 +7747,7 @@
     "Ernest Jones": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -8263,14 +8263,14 @@
     "George Pickens": {
       "team": "DAL",
       "position": "WR",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 6.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 847.0,
+      "receiving_yards": 870.0,
       "receiving_tds": 6.0,
-      "receptions": 62.0
+      "receptions": 65.0
     },
     "Germaine Pratt": {
       "team": "IND",
@@ -8659,10 +8659,10 @@
     "Hunter Luepke": {
       "team": "DAL",
       "position": "RB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 25.0,
+      "rushing_yards": 29.0,
       "rushing_tds": 0.0,
       "receiving_yards": 20.0,
       "receiving_tds": 0.0,
@@ -10123,7 +10123,7 @@
     "Jalen Thompson": {
       "team": "DAL",
       "position": "DB",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -10291,7 +10291,7 @@
     "James Houston": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -10615,7 +10615,7 @@
     "Jason Myers": {
       "team": "SEA",
       "position": "K",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -10735,14 +10735,14 @@
     "Javonte Williams": {
       "team": "DAL",
       "position": "RB",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 860.0,
+      "rushing_yards": 892.0,
       "rushing_tds": 12.0,
-      "receiving_yards": 177.0,
+      "receiving_yards": 191.0,
       "receiving_tds": 3.0,
-      "receptions": 31.0
+      "receptions": 34.0
     },
     "Jawaan Taylor": {
       "team": "ATL",
@@ -10771,14 +10771,14 @@
     "Jaxon Smith-Njigba": {
       "team": "SEA",
       "position": "WR",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 14.0,
       "passing_tds": 0.0,
       "rushing_yards": 29.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 1345.0,
+      "receiving_yards": 1377.0,
       "receiving_tds": 11.0,
-      "receptions": 86.0
+      "receptions": 88.0
     },
     "Jaxson Dart": {
       "team": "NYG",
@@ -11599,7 +11599,7 @@
     "Joey Porter Jr.": {
       "team": "DAL",
       "position": "CB",
-      "games_played": 6,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -11875,7 +11875,7 @@
     "Jonathan Bullard": {
       "team": "DAL",
       "position": "DE",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12463,7 +12463,7 @@
     "Josh Jobe": {
       "team": "SEA",
       "position": "CB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12787,7 +12787,7 @@
     "Julian Love": {
       "team": "SEA",
       "position": "SAF",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13759,7 +13759,7 @@
     "Kenny Clark": {
       "team": "DAL",
       "position": "NT",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -14779,7 +14779,7 @@
     "Leonard Williams": {
       "team": "SEA",
       "position": "DE",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -15019,14 +15019,14 @@
     "Luke Schoonmaker": {
       "team": "DAL",
       "position": "TE",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 48.0,
+      "receiving_yards": 67.0,
       "receiving_tds": 0.0,
-      "receptions": 5.0
+      "receptions": 6.0
     },
     "Luke Tenuta": {
       "team": "IND",
@@ -15199,7 +15199,7 @@
     "Malachi Lawrence": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -15331,7 +15331,7 @@
     "Malik Hooker": {
       "team": "DAL",
       "position": "FS",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -15559,7 +15559,7 @@
     "Marist Liufau": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16171,7 +16171,7 @@
     "Michael Dickson": {
       "team": "SEA",
       "position": "P",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16387,7 +16387,7 @@
     "Mike Morris": {
       "team": "SEA",
       "position": "DE",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16855,7 +16855,7 @@
     "Nehemiah Pritchett": {
       "team": "SEA",
       "position": "CB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16963,7 +16963,7 @@
     "Nick Emmanwori": {
       "team": "SEA",
       "position": "SAF",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17000,6 +17000,18 @@
       "team": "PIT",
       "position": "LB",
       "games_played": 10,
+      "passing_yards": 0.0,
+      "passing_tds": 0.0,
+      "rushing_yards": 0.0,
+      "rushing_tds": 0.0,
+      "receiving_yards": 0.0,
+      "receiving_tds": 0.0,
+      "receptions": 0.0
+    },
+    "Nick Kallerup": {
+      "team": "SEA",
+      "position": "TE",
+      "games_played": 1,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17443,7 +17455,7 @@
     "Otito Ogbonnia": {
       "team": "DAL",
       "position": "DT",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17467,7 +17479,7 @@
     "P.J. Locke": {
       "team": "DAL",
       "position": "DB",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17599,7 +17611,7 @@
     "Patrick O'Connell": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17899,7 +17911,7 @@
     "Quenton Nelson": {
       "team": "SEA",
       "position": "G",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17971,7 +17983,7 @@
     "Quinnen Williams": {
       "team": "DAL",
       "position": "DT",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -18127,7 +18139,7 @@
     "Rashan Gary": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -18187,14 +18199,14 @@
     "Rashid Shaheed": {
       "team": "SEA",
       "position": "WR",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 39.0,
       "rushing_tds": 1.0,
-      "receiving_yards": 171.0,
+      "receiving_yards": 193.0,
       "receiving_tds": 0.0,
-      "receptions": 17.0
+      "receptions": 19.0
     },
     "Rashod Bateman": {
       "team": "BAL",
@@ -18859,14 +18871,14 @@
     "Ryan Flournoy": {
       "team": "DAL",
       "position": "WR",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 3.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 477.0,
+      "receiving_yards": 510.0,
       "receiving_tds": 3.0,
-      "receptions": 39.0
+      "receptions": 43.0
     },
     "Ryan Miller": {
       "team": "MIA",
@@ -18931,7 +18943,7 @@
     "Rylie Mills": {
       "team": "SEA",
       "position": "DT",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -18991,10 +19003,10 @@
     "Sam Darnold": {
       "team": "SEA",
       "position": "QB",
-      "games_played": 8,
-      "passing_yards": 1689.0,
+      "games_played": 9,
+      "passing_yards": 1826.0,
       "passing_tds": 12.0,
-      "rushing_yards": 98.0,
+      "rushing_yards": 106.0,
       "rushing_tds": 0.0,
       "receiving_yards": 0.0,
       "receiving_tds": 0.0,
@@ -19005,6 +19017,18 @@
       "position": "SAF",
       "games_played": 10,
       "passing_yards": 0.0,
+      "passing_tds": 0.0,
+      "rushing_yards": 0.0,
+      "rushing_tds": 0.0,
+      "receiving_yards": 0.0,
+      "receiving_tds": 0.0,
+      "receptions": 0.0
+    },
+    "Sam Howell": {
+      "team": "DAL",
+      "position": "QB",
+      "games_played": 1,
+      "passing_yards": 20.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
@@ -19291,7 +19315,7 @@
     "Shavon Revel Jr.": {
       "team": "DAL",
       "position": "CB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19339,7 +19363,7 @@
     "Shemar James": {
       "team": "DAL",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21247,7 +21271,7 @@
     "Ty Okada": {
       "team": "SEA",
       "position": "SAF",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21643,7 +21667,7 @@
     "Tyrice Knight": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21751,7 +21775,7 @@
     "Uchenna Nwosu": {
       "team": "SEA",
       "position": "LB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21811,14 +21835,14 @@
     "Velus Jones Jr.": {
       "team": "SEA",
       "position": "RB",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 28.0,
       "rushing_tds": 0.0,
-      "receiving_yards": -1.0,
+      "receiving_yards": 7.0,
       "receiving_tds": 0.0,
-      "receptions": 1.0
+      "receptions": 2.0
     },
     "Ventrell Miller": {
       "team": "JAX",
@@ -22363,14 +22387,14 @@
     "Zach Charbonnet": {
       "team": "SEA",
       "position": "RB",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 252.0,
-      "rushing_tds": 0.0,
-      "receiving_yards": 27.0,
+      "rushing_yards": 363.0,
+      "rushing_tds": 2.0,
+      "receiving_yards": 41.0,
       "receiving_tds": 0.0,
-      "receptions": 7.0
+      "receptions": 9.0
     },
     "Zach Ertz": {
       "team": "PHI",
@@ -22663,8 +22687,8 @@
   },
   "teams": {
     "SEA": {
-      "games_played": 11,
-      "wins": 6,
+      "games_played": 12,
+      "wins": 7,
       "losses": 5
     },
     "NE": {
@@ -22808,9 +22832,9 @@
       "losses": 4
     },
     "DAL": {
-      "games_played": 12,
+      "games_played": 13,
       "wins": 5,
-      "losses": 7
+      "losses": 8
     },
     "KC": {
       "games_played": 12,
