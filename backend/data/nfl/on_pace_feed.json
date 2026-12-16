@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 14,
   "games_total": 17,
-  "generated_at": "2026-12-16T06:57:55.841914+00:00",
+  "generated_at": "2026-12-16T22:10:09.641463+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -32,18 +32,6 @@
       "team": "PHI",
       "position": "LB",
       "games_played": 4,
-      "passing_yards": 0.0,
-      "passing_tds": 0.0,
-      "rushing_yards": 0.0,
-      "rushing_tds": 0.0,
-      "receiving_yards": 0.0,
-      "receiving_tds": 0.0,
-      "receptions": 0.0
-    },
-    "A.J. Haulcy": {
-      "team": "IND",
-      "position": "SAF",
-      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -104,6 +92,18 @@
       "team": "SEA",
       "position": "SAF",
       "games_played": 3,
+      "passing_yards": 0.0,
+      "passing_tds": 0.0,
+      "rushing_yards": 0.0,
+      "rushing_tds": 0.0,
+      "receiving_yards": 0.0,
+      "receiving_tds": 0.0,
+      "receptions": 0.0
+    },
+    "AJ Haulcy": {
+      "team": "IND",
+      "position": "SAF",
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
