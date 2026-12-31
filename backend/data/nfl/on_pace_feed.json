@@ -2,7 +2,7 @@
   "season": 2026,
   "as_of_week": 16,
   "games_total": 17,
-  "generated_at": "2026-12-30T20:43:08.768801+00:00",
+  "generated_at": "2026-12-31T20:53:53.026658+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -2095,7 +2095,7 @@
     "Bo Richter": {
       "team": "MIN",
       "position": "LB",
-      "games_played": 4,
+      "games_played": 5,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2419,7 +2419,7 @@
     "Brandon Stephens": {
       "team": "NYJ",
       "position": "CB",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2707,7 +2707,7 @@
     "Brock Hoffman": {
       "team": "PIT",
       "position": "G",
-      "games_played": 7,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4315,7 +4315,7 @@
     "Chris Manhertz": {
       "team": "NYG",
       "position": "TE",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4519,7 +4519,7 @@
     "Christian Mahogany": {
       "team": "DET",
       "position": "G",
-      "games_played": 3,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12607,7 +12607,7 @@
     "Jordan Hancock": {
       "team": "BUF",
       "position": "CB",
-      "games_played": 8,
+      "games_played": 7,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13207,7 +13207,7 @@
     "Joshua Farmer": {
       "team": "NE",
       "position": "DT",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -15583,7 +15583,7 @@
     "Logan Hall": {
       "team": "HOU",
       "position": "DE",
-      "games_played": 12,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16339,7 +16339,7 @@
     "Markquese Bell": {
       "team": "DAL",
       "position": "SAF",
-      "games_played": 12,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16483,7 +16483,7 @@
     "Mason McCormick": {
       "team": "PIT",
       "position": "G",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17239,7 +17239,7 @@
     "Miles Killebrew": {
       "team": "TB",
       "position": "SAF",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19207,7 +19207,7 @@
     "Reid Ferguson": {
       "team": "BUF",
       "position": "LS",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21283,7 +21283,7 @@
     "Thomas Hennessy": {
       "team": "NYJ",
       "position": "LS",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
