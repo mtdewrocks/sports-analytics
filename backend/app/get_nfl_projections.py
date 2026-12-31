@@ -184,7 +184,7 @@ def main() -> int:
     for st, (m, cols) in models.items():
         XU[f"d_{st}"] = m.predict(XU[cols].astype(float))
     XU = XU.drop(columns=["headshot_url"], errors="ignore").merge(cand[["player_id", "game_id", "status", "injury", "headshot_url"]], on=["player_id", "game_id"], how="left")
-    SH = M.player_share_games(S, G, cand.rename(columns={"player_id": "pid"}))
+    SH = M.player_share_games(S, G, cand.rename(columns={"player_id": "pid"}), SN=SN)
     SHU = SH[(SH._up == 1) & (SH.n_prior >= 1)]
     print(f"  models fit; {len(XU)} players ({time.time() - t0:.0f}s)")
 

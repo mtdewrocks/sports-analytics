@@ -416,7 +416,92 @@ def train_direct(X: pd.DataFrame, first_season: int) -> Dict[str, tuple]:
 # Players: simulation layer (situational shares)
 # ---------------------------------------------------------------------------
 
-def player_share_games(S: pd.DataFrame, G: pd.DataFrame, upcoming: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+# How past games count toward this week's shares (tuned on 2025, checked on 2026).
+SHARE_COVER_POW = 3.0     # down-weights games missing players who are available now
+SHARE_PRIOR_GAMES = 0.25  # shrinks players with little comparable history
+SHARE_PASSES = 3          # re-estimates of each player's usual workload
+
+
+def availability_shares(T: pd.DataFrame, up: pd.DataFrame, SN: pd.DataFrame, G: pd.DataFrame,
+                        cols: List[str], power: float = SHARE_COVER_POW,
+                        k0: float = SHARE_PRIOR_GAMES, hl: float = 4) -> pd.DataFrame:
+    """Usage columns for upcoming players, judged on games that looked like
+    this one. A game played without this week's starter says little about a
+    backup's role now; a game a player suited up for with no touch is a zero.
+
+    T: per player-game counts incl. team totals. up: game_id, team, pid for
+    players available this week. SN: snap counts."""
+    SN = SN[SN.offense_snaps > 0]
+    active = {}
+    for r in SN[["season", "week", "team", "player"]].itertuples(index=False):
+        active.setdefault((r.season, r.week, r.team), set()).add(key(r.player))
+    meta = G.set_index("game_id")[["season", "week", "gameday"]]
+    T = T.join(meta, on="game_id")
+    out = []
+    for (game_id, team), u in up.groupby(["game_id", "team"]):
+        when = meta.loc[game_id, "gameday"]
+        h = T[(T.team == team) & (T.gameday < when)]
+        if h.empty:
+            continue
+        games = h.drop_duplicates("game_id").sort_values("gameday")
+        counts = {(g_, p_): v for g_, p_, v in zip(h.game_id, h.pid, h[cols].to_numpy(float))}
+        zero = np.zeros(len(cols))
+        names = dict(zip(u.pid, u.player_display_name.map(key)))
+        # who played each past game: a touch, or an offensive snap
+        played = {}
+        for g in games.itertuples():
+            on = active.get((g.season, g.week, team), set())
+            played[g.game_id] = {p for p, nm in names.items() if (g.game_id, p) in counts or nm in on}
+        # carries and targets are judged separately: a missing lead back says a
+        # lot about who gets the ball on the ground, little about the receivers
+        rows = {p: {"game_id": game_id, "team": team, "pid": p} for p in names}
+        for pre in ("car", "tgt"):
+            ix = [i for i, c in enumerate(cols) if c.startswith(pre)]
+            opp = [i for i in ix if not cols[i].endswith("rz")]  # red zone is inside the others
+            # each available player's usual workload, in the games he played
+            usage = {}
+            for p in names:
+                mine = [gid for gid in games.game_id if p in played[gid]]
+                x = [counts.get((gid, p), zero)[opp].sum() for gid in mine[-6:]]
+                usage[p] = float(np.mean(x)) if x else 0.0
+            # then re-estimate from comparable games only, so one big fill-in
+            # game can't make the player look like a regular and vouch for itself
+            for _ in range(SHARE_PASSES):
+                total = sum(usage.values()) or 1.0
+                cover = {gid: sum(usage[p] for p in played[gid]) / total for gid in games.game_id}
+                nxt = {}
+                for p in names:
+                    mine = [gid for gid in games.game_id if p in played[gid]]
+                    w = 0.5 ** (np.arange(len(mine))[::-1] / hl) * np.array([cover[g_] ** power for g_ in mine])
+                    if w.sum() <= 0:
+                        nxt[p] = 0.0
+                        continue
+                    x = np.array([counts.get((g_, p), zero)[opp].sum() for g_ in mine])
+                    nxt[p] = float((w * x).sum() / (w.sum() + k0))
+                usage = nxt
+            total = sum(usage.values()) or 1.0
+            cover = {gid: sum(usage[p] for p in played[gid]) / total for gid in games.game_id}
+            team_tot = games.set_index("game_id")[[cols[i] + "_team" for i in ix]]
+            for p in names:
+                mine = [gid for gid in games.game_id if p in played[gid]]
+                if not mine:
+                    continue
+                like = np.array([cover[gid] ** power for gid in mine])
+                w = 0.5 ** (np.arange(len(mine))[::-1] / hl) * like
+                if w.sum() <= 0:
+                    continue
+                x = np.array([counts.get((gid, p), zero)[ix] for gid in mine])
+                # w.sum() is the effective number of comparable games
+                mean = (w[:, None] * x).sum(0) / w.sum() * (w.sum() / (w.sum() + k0))
+                tm = (w[:, None] * team_tot.loc[mine].values.astype(float)).sum(0) / w.sum()
+                rows[p].update({"ew_" + cols[i]: v for i, v in zip(ix, mean)})
+                rows[p].update({"ew_" + cols[i] + "_team": v for i, v in zip(ix, tm)})
+        out.extend(r for r in rows.values() if len(r) > 3)
+    return pd.DataFrame(out)
+
+
+def player_share_games(S: pd.DataFrame, G: pd.DataFrame, upcoming: Optional[pd.DataFrame] = None,
+                       SN: Optional[pd.DataFrame] = None) -> pd.DataFrame:
     """Per player-game targets and carries by situation (s0 trailing by 4+,
     s1 close, s2 leading by 4+, rz red zone), plus efficiency inputs, with
     'everything before this game' EW columns."""
@@ -442,6 +527,7 @@ def player_share_games(S: pd.DataFrame, G: pd.DataFrame, upcoming: Optional[pd.D
     for c in C:
         T[c + "_team"] = T.groupby(["game_id", "team"])[c].transform("sum")
     T["_up"] = 0
+    hist = T
     if upcoming is not None and len(upcoming):
         T = pd.concat([T, upcoming[["game_id", "team", "pid"]].assign(_up=1)], ignore_index=True)
     T = T.merge(G[["game_id", "season", "gameday"]], on="game_id").sort_values(["pid", "team", "gameday", "_up"])
@@ -453,6 +539,18 @@ def player_share_games(S: pd.DataFrame, G: pd.DataFrame, upcoming: Optional[pd.D
         T[f"ew_{p}_all"] = T[[f"ew_{p}_s0", f"ew_{p}_s1", f"ew_{p}_s2"]].sum(1)
         T[f"ew_{p}_all_team"] = T[[f"ew_{p}_s0_team", f"ew_{p}_s1_team", f"ew_{p}_s2_team"]].sum(1)
     T["n_prior"] = g.cumcount()
+    # upcoming games: replace the plain averages with availability-aware ones
+    if SN is not None and upcoming is not None and len(upcoming):
+        A = availability_shares(hist, upcoming, SN, G, C)
+        if len(A):
+            A = A.set_index(["game_id", "pid"])
+            ix = pd.MultiIndex.from_frame(T[["game_id", "pid"]])
+            m = (T["_up"].to_numpy() == 1) & ix.isin(A.index)
+            for c in A.columns.drop("team"):
+                T.loc[m, c] = A.loc[ix[m], c].to_numpy()
+            for p in ("tgt", "car"):
+                T.loc[m, f"ew_{p}_all"] = T.loc[m, [f"ew_{p}_s{i}" for i in range(3)]].sum(axis=1)
+                T.loc[m, f"ew_{p}_all_team"] = T.loc[m, [f"ew_{p}_s{i}_team" for i in range(3)]].sum(axis=1)
     return T
 
 
