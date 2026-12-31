@@ -64,6 +64,11 @@ DATA_ROOT = HERE.parent / "data"
 
 SNAPSHOT_RETAIN_DAYS = float(os.getenv("SNAPSHOT_RETAIN_DAYS", "21"))
 
+# The working closing-lines file only holds games from the last few days, so
+# grading stays fast. Older rows move to one archive file per month. Five days
+# (not one) so a few failed runs don't leave plays ungraded.
+CLOSE_KEEP_DAYS = float(os.getenv("CLOSE_KEEP_DAYS", "5"))
+
 KEY = ["event_id", "Player", "market", "Line", "bookmakers"]
 PRICE_COLS = ["Over Price", "Under Price"]
 SNAP_COLS = KEY + PRICE_COLS + ["commence_time", "home_team", "away_team", "observed_at"]
@@ -186,7 +191,10 @@ def closing_lines(props: pd.DataFrame, snapshots: pd.DataFrame, existing: pd.Dat
             cand[c] = pd.NA
     cand["_start"] = pd.to_datetime(cand["commence_time"], utc=True, errors="coerce")
     cand["_obs"] = pd.to_datetime(cand["observed_at"], utc=True, errors="coerce", format="mixed")
+    # The lower bound stops an archived game being closed out a second time
+    # from the (longer) snapshot history.
     cand = cand[cand["_start"].notna() & (cand["_start"] <= now)
+                & (cand["_start"] >= now - pd.Timedelta(days=CLOSE_KEEP_DAYS))
                 & cand["_obs"].notna() & (cand["_obs"] <= cand["_start"])
                 & ~cand["event_id"].isin(done)]
     if cand.empty:
@@ -198,6 +206,25 @@ def closing_lines(props: pd.DataFrame, snapshots: pd.DataFrame, existing: pd.Dat
     if existing.empty:
         return last
     return pd.concat([existing, last], ignore_index=True)
+
+
+def archive_old_closes(closes: pd.DataFrame, folder: Path, slug: str,
+                       now: pd.Timestamp) -> pd.DataFrame:
+    """Append games older than CLOSE_KEEP_DAYS to their month's archive file
+    and return only the recent rows."""
+    if closes.empty:
+        return closes
+    start = pd.to_datetime(closes["commence_time"], utc=True, errors="coerce")
+    old = start < now - pd.Timedelta(days=CLOSE_KEEP_DAYS)
+    if not old.any():
+        return closes
+    folder.mkdir(parents=True, exist_ok=True)
+    for month, rows in closes[old].groupby(start[old].dt.strftime("%Y-%m")):
+        path = folder / f"{slug}_closing_lines_archive_{month}.parquet"
+        if path.exists():
+            rows = pd.concat([pd.read_parquet(path), rows], ignore_index=True)
+        rows.drop_duplicates(subset=KEY, keep="first").to_parquet(path, index=False)
+    return closes[~old]
 
 
 def main() -> int:
@@ -229,12 +256,13 @@ def main() -> int:
     # history still exists.
     closes_out = closing_lines(props, snaps, closes, now, run_time)
     snaps = prune(snaps, now, SNAPSHOT_RETAIN_DAYS)
+    new_games = len(closes_out) - len(closes)
+    closes_out = archive_old_closes(closes_out, folder, cfg.slug, now)
 
     folder.mkdir(parents=True, exist_ok=True)
     snaps.reset_index(drop=True).to_parquet(snap_path, index=False)
     closes_out.reset_index(drop=True).to_parquet(close_path, index=False)
 
-    new_games = len(closes_out) - len(closes)
     print(f"[{cfg.slug}] +{len(added)} snapshot rows ({len(snaps)} kept, "
           f"{SNAPSHOT_RETAIN_DAYS:g}-day window); +{new_games} closing rows "
           f"({len(closes_out)} total)")

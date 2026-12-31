@@ -61,7 +61,7 @@ jobs:
           # which this workflow never touches.
           bash scripts/release_data.sh pull data-nba backend/data/nba \
             'NBA_Props.parquet' 'nba_prop_middles.parquet' 'nba_odds_snapshots.parquet' \
-            'nba_closing_lines.parquet' 'nba_flagged_plays.parquet' 'nba_gap_log.parquet'
+            'nba_closing_lines.parquet' 'nba_closing_lines_archive_*.parquet' 'nba_flagged_plays.parquet' 'nba_gap_log.parquet'
 
       # Both sports on ONE schedule. NFL's tiers (2x a day, 4x inside three
       # days) mean it no-ops on most of these runs and spends nothing -- the
@@ -146,17 +146,20 @@ jobs:
             backend/data/mlb/mlb_prop_middles.parquet \
             backend/data/mlb/mlb_odds_snapshots.parquet \
             backend/data/mlb/mlb_closing_lines.parquet \
+            backend/data/mlb/mlb_closing_lines_archive_*.parquet \
             backend/data/mlb/mlb_flagged_plays.parquet
           bash scripts/release_data.sh push data-nfl \
             backend/data/nfl/NFL_Props.parquet \
             backend/data/nfl/nfl_prop_middles.parquet \
             backend/data/nfl/nfl_odds_snapshots.parquet \
             backend/data/nfl/nfl_closing_lines.parquet \
+            backend/data/nfl/nfl_closing_lines_archive_*.parquet \
             backend/data/nfl/nfl_flagged_plays.parquet
           bash scripts/release_data.sh push data-nba \
             backend/data/nba/NBA_Props.parquet \
             backend/data/nba/nba_prop_middles.parquet \
             backend/data/nba/nba_odds_snapshots.parquet \
             backend/data/nba/nba_closing_lines.parquet \
+            backend/data/nba/nba_closing_lines_archive_*.parquet \
             backend/data/nba/nba_flagged_plays.parquet \
             backend/data/nba/nba_gap_log.parquet

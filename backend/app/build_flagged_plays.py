@@ -27,6 +27,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from build_odds_snapshots import CLOSE_KEEP_DAYS  # noqa: E402
 from market_core import closing_for, compute_ev  # noqa: E402
 from props_config import SPORTS  # noqa: E402
 
@@ -64,13 +65,18 @@ def grade(log: pd.DataFrame, closes: pd.DataFrame, now: pd.Timestamp) -> pd.Data
         return log
     log = log.copy()
     start = pd.to_datetime(log["commence_time"], utc=True, errors="coerce")
-    todo = log.index[(start <= now) & log["clv_pct"].isna()]
+    recent = start >= now - pd.Timedelta(days=CLOSE_KEEP_DAYS)
+    todo = log.index[(start <= now) & recent & log["clv_pct"].isna()]
+    # Split the closes by game once. closing_for filters whatever frame it is
+    # given, and the NBA file is over a million rows -- far too slow per play.
+    by_event = dict(tuple(closes.groupby(closes["event_id"].astype(str))))
+    none = closes.iloc[0:0]
     for i in todo:
         r = log.loc[i]
         line = None if pd.isna(r["line"]) else float(r["line"])
         c = closing_for({"event_id": r["event_id"], "player": r["player"], "market": r["market"],
                          "line": line, "side": r["side"], "book": r["book"], "price": int(r["price"])},
-                        closes)
+                        by_event.get(str(r["event_id"]), none))
         if c:
             log.at[i, "close_price"] = c["close_price"]
             log.at[i, "close_fair_pct"] = c["close_fair_pct"]
