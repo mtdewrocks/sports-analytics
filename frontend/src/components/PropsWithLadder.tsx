@@ -10,7 +10,7 @@ export default function PropsWithLadder({ sport, title, fetcher, ladderFetcher }
   sport: 'nba' | 'nfl';
   title: string;
   fetcher: (params: Record<string, any>) => Promise<any>;
-  ladderFetcher: (onlyFanDuel: boolean) => Promise<any>;
+  ladderFetcher: (book: 'fanduel' | 'draftkings' | 'betmgm') => Promise<any>;
 }) {
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();

@@ -4,7 +4,7 @@ times a day; nothing here is shown on the site.
 
 Each run:
   1. Asks the same functions the Props page uses (get_ladder) for the
-     current top ladders -- best price at any book and FanDuel only -- and
+     current top ladders -- FanDuel, DraftKings and BetMGM, each on its own -- and
      logs every ladder whose legs haven't started, one row per leg.
   2. Grades what's logged against final stats and writes
      {sport}_ladder_record.json.
@@ -43,7 +43,7 @@ from app import nba_projection_edges as NE           # noqa: E402
 from app import nfl_projection_edges as FE           # noqa: E402
 
 DATA = HERE.parent / "data"
-VARIANTS = (("any", False), ("fanduel", True))
+VARIANTS = ("fanduel", "draftkings", "betmgm")    # the books the page offers, one book per ladder
 NFL_STATS = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{y}.parquet"
 NFL_COLS = {"receptions": ["receptions"], "reception_yds": ["receiving_yards"], "rush_attempts": ["carries"],
             "rush_yds": ["rushing_yards"], "rush_reception_yds": ["rushing_yards", "receiving_yards"],
@@ -66,18 +66,18 @@ def snapshot(sport: str) -> pd.DataFrame:
         from app.data import nfl_projections as D
     rows, stamp = [], datetime.now(timezone.utc).isoformat(timespec="seconds")
     fn = getattr(D.get_ladder, "__wrapped__", D.get_ladder)     # skip the 5-minute cache
-    runs = [(v, o, None) for v, o in VARIANTS]
+    runs = [(v, None) for v in VARIANTS]
     if sport == "nba":
         from app import nba_ladder as _LD
         # the current method, plus the previous one on the same lines for comparison
         # the current method, the previous one and any candidates, on the same lines
         methods = [_LD.RULES_VERSION, getattr(_LD, "PREV_RULES", None), *getattr(_LD, "TRACK_RULES", ())]
-        runs = [(v, o, r) for r in dict.fromkeys(m for m in methods if m) for v, o in VARIANTS]
-    for variant, only, rules in runs:
+        runs = [(v, r) for r in dict.fromkeys(m for m in methods if m) for v in VARIANTS]
+    for variant, rules in runs:
         summary = {"row_type": "summary", "sport": sport, "variant": variant, "rules": rules, "logged_at": stamp,
                    "legs_passed": 0, "ladders_found": 0, "ladders_logged": 0, "error": None}
         try:
-            r = fn("fanduel", only, rules) if rules else fn("fanduel", only)
+            r = fn(variant, True, rules) if rules else fn(variant, True)
         except Exception as e:                        # noqa: BLE001 -- log the failure, try the other variant
             summary["error"] = f"{type(e).__name__}: {e}"[:300]
             rows.append(summary)

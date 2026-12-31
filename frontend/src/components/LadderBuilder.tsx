@@ -128,17 +128,22 @@ function LegLine({ l }: { l: Leg }) {
   );
 }
 
+type Book = 'fanduel' | 'draftkings' | 'betmgm';
+
 interface Props {
   sport: 'nba' | 'nfl';
-  fetcher: (onlyFanDuel: boolean) => Promise<{ data: LadderData }>;
+  fetcher: (book: Book) => Promise<{ data: LadderData }>;
   /** false when shown as a tab inside another page that has its own heading */
   standalone?: boolean;
 }
 
 export default function LadderBuilder({ sport, fetcher, standalone = true }: Props) {
   const isMobile = useIsMobile();
-  const [fdOnly, setFdOnly] = useState<'any' | 'fd'>(() => {
-    try { return (localStorage.getItem(`${sport}-ladder-book`) as 'any' | 'fd') || 'any'; } catch { return 'any'; }
+  const [book, setBook] = useState<Book>(() => {
+    try {
+      const saved = localStorage.getItem(`${sport}-ladder-book`);
+      return saved === 'draftkings' || saved === 'betmgm' ? saved : 'fanduel';
+    } catch { return 'fanduel'; }
   });
   const [market, setMarket] = useState('all');
   const [data, setData] = useState<LadderData | null>(null);
@@ -147,11 +152,11 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
 
   useEffect(() => {
     setLoading(true); setError(null);
-    fetcher(fdOnly === 'fd')
+    fetcher(book)
       .then((r) => setData(r.data))
       .catch(() => setError('Could not load the ladder builder.'))
       .finally(() => setLoading(false));
-  }, [fdOnly, fetcher]);
+  }, [book, fetcher]);
 
   const markets = useMemo(() => Array.from(new Set((data?.legs ?? []).map((l) => l.label))).sort(), [data]);
   const legs = (data?.legs ?? []).filter((l) => market === 'all' || l.label === market);
@@ -179,9 +184,9 @@ export default function LadderBuilder({ sport, fetcher, standalone = true }: Pro
 
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '8px 0 16px' }}>
         <SegmentedToggle
-          value={fdOnly}
-          onChange={(v: 'any' | 'fd') => { setFdOnly(v); try { localStorage.setItem(`${sport}-ladder-book`, v); } catch { /* private mode */ } }}
-          options={[{ value: 'any', label: 'Best price, any book' }, { value: 'fd', label: 'FanDuel only' }]}
+          value={book}
+          onChange={(v: Book) => { setBook(v); try { localStorage.setItem(`${sport}-ladder-book`, v); } catch { /* private mode */ } }}
+          options={[{ value: 'fanduel', label: 'FanDuel' }, { value: 'draftkings', label: 'DraftKings' }, { value: 'betmgm', label: 'BetMGM' }]}
           fullWidth={isMobile}
         />
       </div>

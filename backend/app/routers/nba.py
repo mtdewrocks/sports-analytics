@@ -98,11 +98,11 @@ def projections_custom(req: ProjectionRequest = Body(...), _=Depends(require_acc
     return get_projections(req.game_id, req.minutes)
 
 @router.get("/projections/ladder")
-def projections_ladder(book: Optional[str] = Query("fanduel"), only_book: bool = Query(False),
+def projections_ladder(book: str = Query("fanduel", pattern="^(fanduel|draftkings|betmgm)$"),
                        _=Depends(require_access)):
     """Alt-line Overs our projections like and 3-4 leg ladders at +100 or better."""
     from app.data import nba_projections as P
-    return P.get_ladder(book, only_book)
+    return P.get_ladder(book, True)   # one book per ladder: one ticket
 
 
 @router.get("/projections/record")

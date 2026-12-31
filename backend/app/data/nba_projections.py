@@ -271,9 +271,10 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False, rules: 
                       "points_shots": list(LD.POINTS_SHOTS), "l10_min_rate": LD.L10_MIN_RATE, "l10_games": LD.L10_GAMES, "l10_min_games": LD.L10_MIN_GAMES,
                       "min_legs": LD.MIN_LEGS, "max_legs": LD.MAX_LEGS,
                       "blowout_spread": LD.BLOWOUT_SPREAD, "min_minutes": LD.MIN_MINUTES},
-            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs, rules=rules),
+            "book": book, "only_book": only_book, "legs": legs[:60], # BetMGM posts fewer alt lines: just its best ladder
+            "ladders": LD.ladders(legs, rules=rules)[:1 if (book or "").lower() == "betmgm" else None],
             "top_legs": legs[:LD.TOP_LEGS],
-            "top_legs_record": _top_legs_record("fanduel" if only_book else "any", rules)}
+            "top_legs_record": _top_legs_record((book or "fanduel").lower() if only_book else "any", rules)}
 
 
 # ---------------------------------------------------------------------------

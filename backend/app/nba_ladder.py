@@ -465,9 +465,9 @@ def ladders(all_legs: List[dict], n: int = 3, rules: str = RULES_VERSION) -> Lis
     weakest = "min_cushion_z" if rank_key == "cushion_z" else "min_cushion_pct"
     found.sort(key=lambda x: (-x[weakest], -x["l10_product"], len(x["legs"])))
     picked, used = [], set()
-    for f in found:                                    # different ladders, not one leg swapped
-        sig = {(c["player"], c["market"]) for c in f["legs"]}
-        if len(sig & used) >= 2:
+    for f in found:                                    # no player in two ladders: one miss sinks only one
+        sig = {c["player"] for c in f["legs"]}
+        if sig & used:
             continue
         picked.append(f)
         used |= sig
@@ -498,9 +498,9 @@ def chance_ladders(all_legs: List[dict], n: int = 3) -> List[dict]:
                           "ev": round(chance * dec - 1, 3)})
     found.sort(key=lambda x: (-x["chance"], -x["ev"]))
     picked, used = [], set()
-    for f in found:                                    # different ladders, not one leg swapped
-        sig = {(c["player"], c["market"]) for c in f["legs"]}
-        if len(sig & used) >= 2:
+    for f in found:                                    # no player in two ladders: one miss sinks only one
+        sig = {c["player"] for c in f["legs"]}
+        if sig & used:
             continue
         picked.append(f)
         used |= sig

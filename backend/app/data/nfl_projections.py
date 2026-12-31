@@ -100,4 +100,5 @@ def get_ladder(book: Optional[str] = "fanduel", only_book: bool = False) -> Dict
     legs = LD.legs(proj, props, b.get("calibration") or {}, (book or "").lower() or None, only_book, EXCLUDE_BOOKS)
     return {"season": proj.get("season"), "week": proj.get("week"), "lines_as_of": proj.get("lines_as_of"),
             "rules": {"min_chance": LD.LEG_MIN_CHANCE, "min_edge": LD.LEG_MIN_EDGE},
-            "book": book, "only_book": only_book, "legs": legs[:60], "ladders": LD.ladders(legs)}
+            "book": book, "only_book": only_book, "legs": legs[:60], # BetMGM posts fewer alt lines: just its best ladder
+            "ladders": LD.ladders(legs)[:1 if (book or "").lower() == "betmgm" else None]}
