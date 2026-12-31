@@ -13,6 +13,10 @@ class User(Base):
     trial_ends_at = Column(DateTime, nullable=False)
     stripe_customer_id = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
+    # UTC. last_login_at = password entered; last_seen_at = any signed-in
+    # request (people stay signed in, so this is the better activity signal).
+    last_login_at = Column(DateTime, nullable=True)
+    last_seen_at = Column(DateTime, nullable=True)
     # Profile fields
     first_name = Column(String(100), nullable=True)
     last_name = Column(String(100), nullable=True)

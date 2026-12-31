@@ -1,12 +1,30 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import logging
 from app.database import get_db
 from app.models import User, Subscription
 from app.auth.jwt import decode_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+# At most one write per user per window, so page loads don't each hit the DB.
+LAST_SEEN_EVERY = timedelta(minutes=5)
+
+
+def _touch_last_seen(user: User, db: Session) -> None:
+    now = datetime.utcnow()
+    if user.last_seen_at and now - user.last_seen_at < LAST_SEEN_EVERY:
+        return
+    try:
+        user.last_seen_at = now
+        db.commit()
+    except Exception:
+        # Tracking must never stop someone from using the site.
+        db.rollback()
+        logging.getLogger(__name__).warning("last_seen_at update failed", exc_info=True)
+
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     payload = decode_token(token)
@@ -16,6 +34,9 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    if user.is_active is False:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account disabled")
+    _touch_last_seen(user, db)
     return user
 
 def access_ends_at(user: User) -> datetime:

@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +15,8 @@ from app.routers.admin import router as admin_router
 from app.routers.betting import router as betting_router
 from app.config import settings
 from app import pick_emails  # noqa: F401 -- registers pick_email_log before create_tables()
+from app import monthly_report
+from app.routers.admin import require_admin
 
 app = FastAPI(title="Sports Analytics API", version="1.0.0")
 # The projections pages send a few hundred KB of JSON; compressed it's ~10x smaller on a phone.
@@ -52,6 +54,7 @@ def startup():
     create_tables()
     _run_migrations()
     pick_emails.start_background()
+    monthly_report.start_background()
     # Pre-warm MLB data cache so first user request doesn't time out
     try:
         from app.data.loader import get_mlb_data, get_pitcher_names
@@ -85,7 +88,7 @@ def health():
     return {"status": "ok"}
 
 @app.get("/api/clear-cache")
-def clear_cache():
+def clear_cache(_=Depends(require_admin)):
     """Clear all lru_cache data caches so fresh data is fetched on next request."""
     from app.data.loader import (
         get_nba_data, get_nba_all_seasons, get_nba_schedule, get_nfl_stats, get_nfl_team_stats,
@@ -109,22 +112,6 @@ def clear_cache():
             getattr(_loader, name).cache_clear()
     _nhl.clear_cache()
     return {"status": "cache cleared"}
-
-@app.get("/api/db-test")
-def db_test():
-    """Diagnostic endpoint — tests DB connection and returns result."""
-    import time
-    from app.database import engine
-    from sqlalchemy import text
-    try:
-        start = time.time()
-        with engine.connect() as conn:
-            result = conn.execute(text("SELECT 1")).fetchone()
-        elapsed = round((time.time() - start) * 1000)
-        db_url_safe = settings.DATABASE_URL[:30] + "..." if len(settings.DATABASE_URL) > 30 else settings.DATABASE_URL
-        return {"db": "ok", "ms": elapsed, "url_prefix": db_url_safe}
-    except Exception as e:
-        return {"db": "error", "error": str(e)}
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "../../frontend/dist")
 if os.path.exists(STATIC_DIR):

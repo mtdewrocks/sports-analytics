@@ -1,3 +1,6 @@
+import logging
+import secrets
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from datetime import datetime
@@ -81,6 +84,12 @@ class Settings(BaseSettings):
     NHL_BASE_URL: str = "https://github.com/mtdewrocks/sports-analytics/releases/download/data-nhl"
 
 settings = Settings()
+
+# The default SECRET_KEY is in a public repo, so tokens signed with it can be
+# forged. If none is set, use a random one (sign-ins then reset on restart).
+if settings.SECRET_KEY == Settings.model_fields["SECRET_KEY"].default:
+    logging.getLogger(__name__).warning("SECRET_KEY is not set; using a temporary random key")
+    settings.SECRET_KEY = secrets.token_urlsafe(48)
 
 # Normalize the database URL to the one driver this app installs.
 #

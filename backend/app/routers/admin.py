@@ -18,6 +18,7 @@ undocumented but unauthenticated URL.
 
 from __future__ import annotations
 
+import secrets
 from datetime import datetime
 from typing import Optional
 
@@ -36,7 +37,7 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 def require_admin(x_admin_key: Optional[str] = Header(None)) -> None:
     if not settings.ADMIN_API_KEY:
         raise HTTPException(status_code=503, detail="Admin API not configured (ADMIN_API_KEY unset)")
-    if not x_admin_key or x_admin_key != settings.ADMIN_API_KEY:
+    if not x_admin_key or not secrets.compare_digest(x_admin_key.encode(), settings.ADMIN_API_KEY.encode()):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid admin key")
 
 
@@ -95,6 +96,8 @@ def list_users(limit: int = 100, db: Session = Depends(get_db), _admin=Depends(r
             "favorite_sport": u.favorite_sport,
             "created_at": u.created_at,
             "is_active": u.is_active,
+            "last_login_at": u.last_login_at,
+            "last_seen_at": u.last_seen_at,
             "has_permanent_access": u.has_permanent_access,
             "trial_not_expired": u.trial_ends_at > now,
             "trial_ends_at": u.trial_ends_at,
@@ -132,3 +135,13 @@ def pick_emails_preview(sport: str = "nfl", send: bool = False, _admin=Depends(r
     if send and not pick_emails.recipients():
         raise HTTPException(status_code=400, detail="PICK_EMAILS_TEST_TO is not set")
     return pick_emails.preview(sport, send)
+
+
+@router.post("/monthly-report")
+def monthly_report_now(send: bool = False, db: Session = Depends(get_db), _admin=Depends(require_admin)):
+    """Preview the monthly user report; send=true also emails it now (not
+    logged, so the scheduled send still goes)."""
+    from app import monthly_report
+    subject, body = monthly_report.compose(db)
+    sent = send and send_email(settings.ADMIN_NOTIFY_EMAIL, subject, body)
+    return {"sent": bool(sent), "subject": subject, "body": body}

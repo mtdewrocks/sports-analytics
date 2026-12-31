@@ -49,6 +49,8 @@ def portal(user: User = Depends(get_current_user), db: Session = Depends(get_db)
 
 @router.post("/webhook")
 async def webhook(request: Request, db: Session = Depends(get_db)):
+    if not settings.STRIPE_WEBHOOK_SECRET:
+        raise HTTPException(status_code=503, detail="Billing not configured")
     payload = await request.body()
     sig_header = request.headers.get("stripe-signature", "")
     try:

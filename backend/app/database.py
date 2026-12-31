@@ -35,6 +35,8 @@ def create_tables():
     except Exception as e:
         logger.warning("create_tables warning (safe to ignore if tables already exist): %s", e)
     _add_column_if_missing("users", "has_permanent_access", "BOOLEAN NOT NULL DEFAULT FALSE")
+    _add_column_if_missing("users", "last_login_at", "TIMESTAMP")
+    _add_column_if_missing("users", "last_seen_at", "TIMESTAMP")
 
 
 def _add_column_if_missing(table: str, column: str, ddl_type: str) -> None:
