@@ -1,8 +1,8 @@
 {
   "season": 2026,
-  "as_of_week": 16,
+  "as_of_week": 17,
   "games_total": 17,
-  "generated_at": "2026-12-31T20:53:53.026658+00:00",
+  "generated_at": "2027-01-01T13:54:29.596238+00:00",
   "players": {
     "A'Shawn Robinson": {
       "team": "TB",
@@ -283,7 +283,7 @@
     "Adisa Isaac": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -787,14 +787,14 @@
     "Andrei Iosivas": {
       "team": "CIN",
       "position": "WR",
-      "games_played": 5,
+      "games_played": 6,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 127.0,
-      "receiving_tds": 0.0,
-      "receptions": 9.0
+      "receiving_yards": 142.0,
+      "receiving_tds": 1.0,
+      "receptions": 11.0
     },
     "Andrew Armstrong": {
       "team": "KC",
@@ -1591,7 +1591,7 @@
     "B.J. Hill": {
       "team": "CIN",
       "position": "DT",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -1663,7 +1663,7 @@
     "Barrett Carter": {
       "team": "CIN",
       "position": "LB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2155,7 +2155,7 @@
     "Boye Mafe": {
       "team": "CIN",
       "position": "DE",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2755,7 +2755,7 @@
     "Broderick Washington": {
       "team": "BAL",
       "position": "DT",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -2779,7 +2779,7 @@
     "Bryan Cook": {
       "team": "CIN",
       "position": "SAF",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3187,7 +3187,7 @@
     "Calais Campbell": {
       "team": "BAL",
       "position": "DE",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3727,7 +3727,7 @@
     "Carson Vinson": {
       "team": "BAL",
       "position": "OT",
-      "games_played": 1,
+      "games_played": 2,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -3931,7 +3931,7 @@
     "Chandler Rivers": {
       "team": "BAL",
       "position": "CB",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -4087,14 +4087,14 @@
     "Chase Brown": {
       "team": "CIN",
       "position": "RB",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 668.0,
+      "rushing_yards": 680.0,
       "rushing_tds": 2.0,
-      "receiving_yards": 349.0,
+      "receiving_yards": 379.0,
       "receiving_tds": 2.0,
-      "receptions": 63.0
+      "receptions": 68.0
     },
     "Chase McLaughlin": {
       "team": "TB",
@@ -4747,14 +4747,14 @@
     "Colbie Young": {
       "team": "CIN",
       "position": "WR",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 11.0,
+      "rushing_yards": 21.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 49.0,
+      "receiving_yards": 61.0,
       "receiving_tds": 2.0,
-      "receptions": 7.0
+      "receptions": 9.0
     },
     "Colby Parkinson": {
       "team": "LA",
@@ -5251,7 +5251,7 @@
     "D.J. Ivey": {
       "team": "CIN",
       "position": "CB",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -5347,7 +5347,7 @@
     "DJ Turner II": {
       "team": "CIN",
       "position": "CB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6571,7 +6571,7 @@
     "Demetrius Knight Jr.": {
       "team": "CIN",
       "position": "LB",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -6787,14 +6787,14 @@
     "Derrick Henry": {
       "team": "BAL",
       "position": "RB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": -3.0,
       "passing_tds": 0.0,
-      "rushing_yards": 966.0,
-      "rushing_tds": 13.0,
-      "receiving_yards": 109.0,
+      "rushing_yards": 1075.0,
+      "rushing_tds": 15.0,
+      "receiving_yards": 117.0,
       "receiving_tds": 1.0,
-      "receptions": 25.0
+      "receptions": 26.0
     },
     "Derrick Moore": {
       "team": "DET",
@@ -6907,7 +6907,7 @@
     "Devin Duvernay": {
       "team": "BAL",
       "position": "WR",
-      "games_played": 2,
+      "games_played": 3,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7015,7 +7015,7 @@
     "Dexter Lawrence": {
       "team": "CIN",
       "position": "DT",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -7063,14 +7063,14 @@
     "Dohnte Meyers": {
       "team": "CIN",
       "position": "WR",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 45.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 284.0,
+      "receiving_yards": 294.0,
       "receiving_tds": 1.0,
-      "receptions": 25.0
+      "receptions": 26.0
     },
     "Dominic Lovett": {
       "team": "DET",
@@ -7375,14 +7375,14 @@
     "Drew Sample": {
       "team": "CIN",
       "position": "TE",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 120.0,
+      "receiving_yards": 134.0,
       "receiving_tds": 2.0,
-      "receptions": 17.0
+      "receptions": 18.0
     },
     "Drew Stevens": {
       "team": "WAS",
@@ -8131,7 +8131,7 @@
     "Ethan Burke": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -8191,7 +8191,7 @@
     "Evan McPherson": {
       "team": "CIN",
       "position": "K",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -8443,14 +8443,14 @@
     "Gage Larvadain": {
       "team": "BAL",
       "position": "WR",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 6.0,
-      "receiving_tds": 0.0,
-      "receptions": 1.0
+      "receiving_yards": 28.0,
+      "receiving_tds": 1.0,
+      "receptions": 2.0
     },
     "Gardner Minshew": {
       "team": "ARI",
@@ -9463,14 +9463,14 @@
     "Ja'Kobi Lane": {
       "team": "BAL",
       "position": "WR",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 371.0,
+      "receiving_yards": 397.0,
       "receiving_tds": 0.0,
-      "receptions": 24.0
+      "receptions": 26.0
     },
     "Ja'Marcus Ingram": {
       "team": "HOU",
@@ -9499,14 +9499,14 @@
     "Ja'Marr Chase": {
       "team": "CIN",
       "position": "WR",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 1327.0,
-      "receiving_tds": 9.0,
-      "receptions": 103.0
+      "receiving_yards": 1512.0,
+      "receiving_tds": 12.0,
+      "receptions": 115.0
     },
     "Ja'Quan McMillian": {
       "team": "DEN",
@@ -9679,7 +9679,7 @@
     "Jack Kiser": {
       "team": "CIN",
       "position": "LB",
-      "games_played": 8,
+      "games_played": 9,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -9943,9 +9943,9 @@
     "Jacoby Brissett": {
       "team": "BAL",
       "position": "QB",
-      "games_played": 6,
-      "passing_yards": 1568.0,
-      "passing_tds": 6.0,
+      "games_played": 7,
+      "passing_yards": 1896.0,
+      "passing_tds": 7.0,
       "rushing_yards": 21.0,
       "rushing_tds": 0.0,
       "receiving_yards": 0.0,
@@ -11299,7 +11299,7 @@
     "Jay Higgins": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12019,10 +12019,10 @@
     "Joe Burrow": {
       "team": "CIN",
       "position": "QB",
-      "games_played": 15,
-      "passing_yards": 4133.0,
-      "passing_tds": 36.0,
-      "rushing_yards": 146.0,
+      "games_played": 16,
+      "passing_yards": 4543.0,
+      "passing_tds": 40.0,
+      "rushing_yards": 148.0,
       "rushing_tds": 5.0,
       "receiving_yards": 0.0,
       "receiving_tds": 0.0,
@@ -12067,7 +12067,7 @@
     "Joe Giles-Harris": {
       "team": "CIN",
       "position": "LB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12415,7 +12415,7 @@
     "Jonathan Allen": {
       "team": "CIN",
       "position": "DT",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12559,7 +12559,7 @@
     "Jordan Battle": {
       "team": "CIN",
       "position": "SAF",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -12943,14 +12943,14 @@
     "Josh Cuevas": {
       "team": "BAL",
       "position": "TE",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 204.0,
+      "receiving_yards": 225.0,
       "receiving_tds": 3.0,
-      "receptions": 18.0
+      "receptions": 19.0
     },
     "Josh Downs": {
       "team": "KC",
@@ -13087,7 +13087,7 @@
     "Josh Newton": {
       "team": "CIN",
       "position": "CB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13435,14 +13435,14 @@
     "Justice Hill": {
       "team": "BAL",
       "position": "RB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 571.0,
+      "rushing_yards": 608.0,
       "rushing_tds": 4.0,
-      "receiving_yards": 251.0,
+      "receiving_yards": 304.0,
       "receiving_tds": 0.0,
-      "receptions": 41.0
+      "receptions": 47.0
     },
     "Justin Barron": {
       "team": "DAL",
@@ -13591,7 +13591,7 @@
     "K'Von Wallace": {
       "team": "BAL",
       "position": "SAF",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -13771,7 +13771,7 @@
     "Kaimon Rucker": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 3,
+      "games_played": 4,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -14503,7 +14503,7 @@
     "Keondre Jackson": {
       "team": "BAL",
       "position": "SAF",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -15955,7 +15955,7 @@
     "Malaki Starks": {
       "team": "BAL",
       "position": "SAF",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -16303,14 +16303,14 @@
     "Mark Andrews": {
       "team": "BAL",
       "position": "TE",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 434.0,
+      "receiving_yards": 446.0,
       "receiving_tds": 1.0,
-      "receptions": 53.0
+      "receptions": 55.0
     },
     "Mark Redman": {
       "team": "GB",
@@ -16639,14 +16639,14 @@
     "Matthew Hibner": {
       "team": "BAL",
       "position": "TE",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 197.0,
+      "receiving_yards": 263.0,
       "receiving_tds": 1.0,
-      "receptions": 17.0
+      "receptions": 20.0
     },
     "Matthew Judon": {
       "team": "SF",
@@ -17131,14 +17131,14 @@
     "Mike Gesicki": {
       "team": "CIN",
       "position": "TE",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 411.0,
+      "receiving_yards": 436.0,
       "receiving_tds": 7.0,
-      "receptions": 30.0
+      "receptions": 33.0
     },
     "Mike Green": {
       "team": "BAL",
@@ -17455,7 +17455,7 @@
     "Myles Murphy": {
       "team": "CIN",
       "position": "DE",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17611,7 +17611,7 @@
     "Nate Wiggins": {
       "team": "BAL",
       "position": "CB",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -17983,7 +17983,7 @@
     "Nnamdi Madubuike": {
       "team": "BAL",
       "position": "DT",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -18211,7 +18211,7 @@
     "Oren Burks": {
       "team": "CIN",
       "position": "ILB",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -18307,7 +18307,7 @@
     "PJ Jules": {
       "team": "CIN",
       "position": "SAF",
-      "games_played": 12,
+      "games_played": 13,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19651,7 +19651,7 @@
     "Roquan Smith": {
       "team": "BAL",
       "position": "ILB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19723,7 +19723,7 @@
     "Russ Yeast": {
       "team": "CIN",
       "position": "SAF",
-      "games_played": 7,
+      "games_played": 8,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19735,7 +19735,7 @@
     "Ryan Eckley": {
       "team": "BAL",
       "position": "P",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19795,7 +19795,7 @@
     "Ryan Rehkow": {
       "team": "CIN",
       "position": "P",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -19987,14 +19987,14 @@
     "Samaje Perine": {
       "team": "CIN",
       "position": "RB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 456.0,
+      "rushing_yards": 478.0,
       "rushing_tds": 4.0,
-      "receiving_yards": 213.0,
+      "receiving_yards": 226.0,
       "receiving_tds": 2.0,
-      "receptions": 22.0
+      "receptions": 25.0
     },
     "Samson Ebukam": {
       "team": "ATL",
@@ -20671,7 +20671,7 @@
     "T.J. Tampa": {
       "team": "BAL",
       "position": "CB",
-      "games_played": 9,
+      "games_played": 10,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -20719,7 +20719,7 @@
     "Tacario Davis": {
       "team": "CIN",
       "position": "CB",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -20731,7 +20731,7 @@
     "Tahj Brooks": {
       "team": "CIN",
       "position": "RB",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 58.0,
@@ -21055,7 +21055,7 @@
     "Tedarrell Slaton": {
       "team": "CIN",
       "position": "DT",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21067,7 +21067,7 @@
     "Teddye Buchanan": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 11,
+      "games_played": 12,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21079,14 +21079,14 @@
     "Tee Higgins": {
       "team": "CIN",
       "position": "WR",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 1012.0,
+      "receiving_yards": 1118.0,
       "receiving_tds": 9.0,
-      "receptions": 65.0
+      "receptions": 72.0
     },
     "Terell Smith": {
       "team": "PIT",
@@ -21643,7 +21643,7 @@
     "Travis Jones": {
       "team": "BAL",
       "position": "DT",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -21811,7 +21811,7 @@
     "Trenton Simpson": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 15,
+      "games_played": 16,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -22459,7 +22459,7 @@
     "Tyler Loop": {
       "team": "BAL",
       "position": "K",
-      "games_played": 10,
+      "games_played": 11,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -23599,14 +23599,14 @@
     "Zay Flowers": {
       "team": "BAL",
       "position": "WR",
-      "games_played": 14,
+      "games_played": 15,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
-      "rushing_yards": 42.0,
+      "rushing_yards": 81.0,
       "rushing_tds": 0.0,
-      "receiving_yards": 1102.0,
+      "receiving_yards": 1222.0,
       "receiving_tds": 5.0,
-      "receptions": 77.0
+      "receptions": 84.0
     },
     "Zay Jones": {
       "team": "ARI",
@@ -23671,7 +23671,7 @@
     "Zion Young": {
       "team": "BAL",
       "position": "LB",
-      "games_played": 13,
+      "games_played": 14,
       "passing_yards": 0.0,
       "passing_tds": 0.0,
       "rushing_yards": 0.0,
@@ -23725,8 +23725,8 @@
       "losses": 3
     },
     "CIN": {
-      "games_played": 15,
-      "wins": 10,
+      "games_played": 16,
+      "wins": 11,
       "losses": 5
     },
     "TB": {
@@ -23760,9 +23760,9 @@
       "losses": 11
     },
     "BAL": {
-      "games_played": 15,
+      "games_played": 16,
       "wins": 5,
-      "losses": 9
+      "losses": 10
     },
     "JAX": {
       "games_played": 15,
